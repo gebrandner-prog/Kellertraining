@@ -141,7 +141,7 @@ function vProgramm({ id }) {
       <div class="nr">${i + 1}</div>
       <div class="mini">${Body.svg('vorne', u.p, u.s)}${Body.svg('hinten', u.p, u.s)}</div>
       <div class="zeile-text"><b>${esc(u.name)}</b>
-        <span>${satzText(it)}${it.wdh ? esc(it.wdh) + ' · ' : ''}${sekText(Number(it.sek))}${satzZahl(it) > 1 ? ' je Satz' : ''} · ${esc(GERAETE[u.geraet]?.name || '')}</span></div>
+        <span>${satzText(it)}${it.wdh ? esc(it.wdh) + ' · ' : ''}${it.kg ? esc(String(it.kg).replace('.', ',')) + ' kg · ' : ''}${sekText(Number(it.sek))}${satzZahl(it) > 1 ? ' je Satz' : ''} · ${esc(GERAETE[u.geraet]?.name || '')}</span></div>
     </div>`;
   }).join('');
   return kopf(p.name, { sub: `${p.items.length} Übungen · ${p.runden} ${p.runden === 1 ? 'Runde' : 'Runden'} · ca. ${progDauer(p)} min`,
@@ -159,6 +159,7 @@ function vProgEdit() {
       <label class="feld-klein">Sätze<input type="number" inputmode="numeric" min="1" max="10" step="1" value="${satzZahl(it)}" data-f="item-saetze" data-i="${i}"></label>
       <label class="feld-klein breiter">Wdh. je Satz<input type="text" value="${esc(it.wdh || '')}" placeholder="z. B. 8 ×" data-f="item-wdh" data-i="${i}"></label>
       <label class="feld-klein">Sek. je Satz<input type="number" inputmode="numeric" min="5" step="5" value="${it.sek}" data-f="item-sek" data-i="${i}"></label>
+      ${mitGewicht(ueb(it.ex)) ? `<label class="feld-klein">Gewicht kg<input type="number" inputmode="decimal" min="0" step="0.5" value="${it.kg ?? ''}" placeholder="${letztesGewicht(it.ex) || '–'}" data-f="item-kg" data-i="${i}"></label>` : '<div class="feld-leer"></div>'}
       <div class="edit-knoepfe">
         <button class="ikon" data-a="item-hoch" data-i="${i}" ${i === 0 ? 'disabled' : ''} aria-label="Nach oben">↑</button>
         <button class="ikon" data-a="item-runter" data-i="${i}" ${i === d.items.length - 1 ? 'disabled' : ''} aria-label="Nach unten">↓</button>
@@ -268,7 +269,7 @@ function starteTraining(pid) {
     for (let satz = 1; satz <= n; satz++) schritte.push({ ...it, runde: r, idx, satz, saetze: n });
   });
   const kg = {};
-  p.items.forEach((it) => { const u = ueb(it.ex); if (mitGewicht(u)) kg[u.id] = letztesGewicht(u.id) || it.kg || ''; });
+  p.items.forEach((it) => { const u = ueb(it.ex); if (mitGewicht(u) && !(u.id in kg)) kg[u.id] = it.kg || letztesGewicht(u.id) || ''; });
   lauf = { pid, name: p.name, runden: p.runden, n: p.items.length, schritte, i: 0, phase: 'bereit',
            start: new Date().toISOString(), erg: {}, kg, rest: 0, endeUm: 0, hinweis: '' };
   wachHalten(true);
@@ -611,7 +612,8 @@ const AKTIONEN = {
     if (!d.items.length) { toast('Bitte mindestens eine Übung hinzufügen.'); return; }
     const neu = { id: d.id, name: d.name.trim(), runden: d.runden,
                   items: d.items.map((it) => ({ ex: it.ex, sek: Math.max(5, Number(it.sek) || 30), wdh: (it.wdh || '').trim(),
-                                                saetze: Math.min(10, satzZahl(it)) })) };
+                                                saetze: Math.min(10, satzZahl(it)),
+                                                kg: mitGewicht(ueb(it.ex)) && Number(it.kg) > 0 ? Number(it.kg) : null })) };
     const i = D.programme.findIndex((p) => p.id === d.id);
     if (i >= 0) D.programme[i] = neu; else D.programme.push(neu);
     speichere(); toast('Programm gespeichert');
@@ -718,13 +720,14 @@ document.addEventListener('input', (ev) => {
   else if (f === 'item-sek') d.items[+el.dataset.i].sek = el.value;
   else if (f === 'item-wdh') d.items[+el.dataset.i].wdh = el.value;
   else if (f === 'item-saetze') d.items[+el.dataset.i].saetze = el.value;
+  else if (f === 'item-kg') d.items[+el.dataset.i].kg = el.value;
   else if (f === 'notiz' && ui.zusammenfassung) ui.zusammenfassung.notiz = el.value;
   else if (f === 'kg' && lauf) lauf.kg[el.dataset.ex] = el.value === '' ? '' : Number(el.value);
 });
 document.addEventListener('change', (ev) => {
   const el = ev.target, f = el.dataset.f;
   if (!f) return;
-  if (f === 'item-ex') ui.entwurf.items[+el.dataset.i].ex = el.value;
+  if (f === 'item-ex') { const it = ui.entwurf.items[+el.dataset.i]; it.ex = el.value; if (!mitGewicht(ueb(it.ex))) it.kg = ''; render(); }
   else if (f === 'geraet') ui.entwurf.geraet = el.value;
   else if (f.startsWith('einst-')) {
     const k = f.slice(6);

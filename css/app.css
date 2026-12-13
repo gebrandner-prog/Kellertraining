@@ -88,16 +88,17 @@ input[type=text], input[type=number], textarea, select {
 textarea { resize: vertical; }
 .stepper { display: flex; align-items: center; gap: 16px; color: var(--text); }
 .stepper b { font-size: 22px; min-width: 30px; text-align: center; }
-.edit-zeile { display: grid; grid-template-columns: 30px 1fr 70px 150px 90px auto; gap: 10px; align-items: end; background: var(--karte); border-radius: 14px; padding: 12px; }
+.edit-zeile { display: grid; grid-template-columns: 30px 1fr 70px 150px 90px 100px auto; gap: 10px; align-items: end; background: var(--karte); border-radius: 14px; padding: 12px; }
 .edit-zeile .nr { align-self: center; }
 .feld-klein { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--matt); }
 .edit-knoepfe { display: flex; gap: 6px; }
 @media (max-width: 760px) {
-  .edit-zeile { grid-template-columns: 30px 1fr 1.4fr 1fr; }
-  .edit-zeile select { grid-column: 2 / 5; }
-  .edit-zeile .feld-klein { grid-column: span 1; }
-  .edit-zeile .feld-klein:first-of-type { grid-column: 2; }
-  .edit-knoepfe { grid-column: 1 / 5; justify-content: flex-end; }
+  .edit-zeile { grid-template-columns: 30px 1fr 1fr; }
+  .edit-zeile select { grid-column: 2 / 4; }
+  .edit-zeile .feld-klein:nth-of-type(odd) { grid-column: 2; }
+  .edit-zeile .feld-klein:nth-of-type(even) { grid-column: 3; }
+  .edit-zeile .feld-leer { display: none; }
+  .edit-knoepfe { grid-column: 1 / 4; justify-content: flex-end; }
 }
 .chips { display: flex; gap: 8px; overflow-x: auto; padding: 6px 0 2px; scrollbar-width: none; }
 .chip { flex: none; border: 0; background: var(--karte); border-radius: 20px; padding: 9px 16px; font-size: 15px; cursor: pointer; }
