@@ -100,8 +100,8 @@ textarea { resize: vertical; }
   .edit-zeile .feld-leer { display: none; }
   .edit-knoepfe { grid-column: 1 / 4; justify-content: flex-end; }
 }
-.chips { display: flex; gap: 8px; overflow-x: auto; padding: 6px 0 2px; scrollbar-width: none; }
-.chip { flex: none; border: 0; background: var(--karte); border-radius: 20px; padding: 9px 16px; font-size: 15px; cursor: pointer; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 0 2px; }
+.chip { flex: none; border: 0; background: var(--karte); color: var(--text); border-radius: 20px; padding: 9px 16px; font-size: 15px; cursor: pointer; }
 .chip.an { background: var(--rot); color: #fff; }
 .wahl { display: flex; gap: 10px; }
 .wahl .knopf { flex: 1; }
