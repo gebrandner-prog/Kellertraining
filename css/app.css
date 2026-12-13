@@ -1,0 +1,231 @@
+/* Kellertraining – dunkles, sportliches Design, große Tippflächen fürs iPad */
+:root {
+  --bg: #0f1115;
+  --karte: #191c23;
+  --karte2: #22262f;
+  --linie: #2c313c;
+  --text: #f3f4f6;
+  --matt: #9aa1ad;
+  --rot: #ff3b30;
+  --rot-hell: #ff9a90;
+  --gruen: #34c759;
+  --muskel: #3a404c;
+  --basis: #4b515d;
+  --radius: 16px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--text); }
+body {
+  font: 17px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  padding-top: var(--safe-t);
+  -webkit-user-select: none; user-select: none;
+}
+input, textarea, select { -webkit-user-select: text; user-select: text; }
+main { max-width: 1100px; margin: 0 auto; padding: 16px 20px calc(110px + var(--safe-b)); }
+body.vollbild main { max-width: none; padding: 0; }
+h1 { font-size: 30px; margin: 0; letter-spacing: -0.02em; }
+h2 { font-size: 14px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--matt); margin: 28px 4px 10px; }
+button { font: inherit; color: inherit; }
+
+/* ---------- Kopf ---------- */
+.kopf { display: flex; align-items: center; gap: 12px; padding: 12px 0 8px; }
+.kopf-text { flex: 1; min-width: 0; }
+.kopf .sub { color: var(--matt); font-size: 15px; margin-top: 2px; }
+.zurueck { background: var(--karte); border: 0; width: 44px; height: 44px; border-radius: 50%; font-size: 30px; line-height: 1; padding-bottom: 4px; cursor: pointer; }
+
+/* ---------- Knöpfe ---------- */
+.knopf { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 14px;
+  padding: 14px 22px; font-weight: 600; cursor: pointer; min-height: 52px; transition: transform .08s, opacity .2s; }
+.knopf:active { transform: scale(.97); }
+.knopf:disabled { opacity: .35; }
+.knopf.haupt { background: var(--rot); color: #fff; }
+.knopf.zweit { background: var(--karte2); }
+.knopf.rot-text { background: transparent; color: var(--rot); }
+.knopf.breit { width: 100%; margin-top: 14px; }
+.knopf.gross { font-size: 20px; min-height: 64px; margin: 18px 0 4px; }
+.knopf.klein { min-height: 40px; padding: 8px 14px; font-size: 15px; }
+.knopf.riesig { width: 100%; font-size: 26px; min-height: 84px; border-radius: 20px; }
+.knopf-reihe { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.knopf-reihe > * { flex: 1; }
+.ikon { width: 44px; height: 44px; border-radius: 12px; border: 0; background: var(--karte2); font-size: 20px; cursor: pointer; flex: none; }
+.ikon:disabled { opacity: .25; }
+.ikon.rot { color: var(--rot); }
+.aktionen { display: flex; gap: 10px; margin-top: 24px; flex-wrap: wrap; }
+
+/* ---------- Karten & Listen ---------- */
+.karte { background: var(--karte); border-radius: var(--radius); padding: 16px; border: 0; text-align: left; }
+.raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; margin-top: 12px; }
+.prog-karte { display: flex; flex-direction: column; gap: 6px; cursor: pointer; min-height: 150px; position: relative; overflow: hidden; }
+.prog-karte::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--rot); }
+.prog-name { font-size: 21px; font-weight: 700; }
+.prog-meta { color: var(--matt); font-size: 15px; }
+.prog-letzt { color: var(--matt); font-size: 13px; margin-top: auto; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { background: var(--karte2); border-radius: 8px; padding: 2px 8px; font-size: 13px; color: #cfd3da; }
+.liste { display: flex; flex-direction: column; gap: 8px; }
+.zeile { display: flex; align-items: center; gap: 14px; background: var(--karte); border-radius: 14px; padding: 10px 14px; border: 0; text-align: left; width: 100%; }
+.knopf-zeile { cursor: pointer; }
+.zeile-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.zeile-text span { color: var(--matt); font-size: 14px; }
+.nr { width: 30px; height: 30px; border-radius: 50%; background: var(--karte2); display: grid; place-items: center; font-weight: 700; font-size: 14px; flex: none; }
+.pfeil { color: var(--matt); font-size: 26px; }
+.mini { display: flex; gap: 2px; flex: none; }
+.mini .body { width: 34px; height: 62px; }
+.mini .b-label { display: none; }
+.leer { color: var(--matt); padding: 4px; }
+.leer.klein { font-size: 13px; text-align: center; margin-top: 30px; }
+.hinweis { color: var(--matt); font-size: 15px; margin: 0 0 10px; }
+
+/* ---------- Formulare ---------- */
+.formular { display: flex; flex-direction: column; gap: 14px; }
+.feld { display: flex; flex-direction: column; gap: 6px; color: var(--matt); font-size: 14px; }
+input[type=text], input[type=number], textarea, select {
+  font: inherit; color: var(--text); background: var(--karte2); border: 1px solid var(--linie);
+  border-radius: 12px; padding: 12px; width: 100%; min-height: 48px; }
+textarea { resize: vertical; }
+.stepper { display: flex; align-items: center; gap: 16px; color: var(--text); }
+.stepper b { font-size: 22px; min-width: 30px; text-align: center; }
+.edit-zeile { display: grid; grid-template-columns: 30px 1fr 90px 150px auto; gap: 10px; align-items: end; background: var(--karte); border-radius: 14px; padding: 12px; }
+.edit-zeile .nr { align-self: center; }
+.feld-klein { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--matt); }
+.edit-knoepfe { display: flex; gap: 6px; }
+@media (max-width: 760px) {
+  .edit-zeile { grid-template-columns: 30px 1fr 1fr; }
+  .edit-zeile select { grid-column: 2 / 4; }
+  .edit-zeile .feld-klein { grid-column: span 1; }
+  .edit-zeile .feld-klein:first-of-type { grid-column: 2; }
+  .edit-knoepfe { grid-column: 1 / 4; justify-content: flex-end; }
+}
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 6px 0 2px; scrollbar-width: none; }
+.chip { flex: none; border: 0; background: var(--karte); border-radius: 20px; padding: 9px 16px; font-size: 15px; cursor: pointer; }
+.chip.an { background: var(--rot); color: #fff; }
+.wahl { display: flex; gap: 10px; }
+.wahl .knopf { flex: 1; }
+
+.schalter-zeile { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--linie); }
+.schalter-zeile:last-child { border-bottom: 0; }
+.schalter-zeile div { display: flex; flex-direction: column; }
+.schalter-zeile span { color: var(--matt); font-size: 14px; }
+.schalter-zeile select { width: auto; min-width: 100px; }
+.schalter { appearance: none; -webkit-appearance: none; width: 52px; height: 32px; border-radius: 16px; background: var(--karte2); position: relative; cursor: pointer; flex: none; transition: background .2s; }
+.schalter::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: left .2s; }
+.schalter:checked { background: var(--gruen); }
+.schalter:checked::after { left: 23px; }
+
+/* ---------- Muskelfigur ---------- */
+.body-paar { display: flex; justify-content: center; gap: 4%; }
+.body-paar .body { width: 46%; max-width: 240px; height: auto; }
+.body .b-basis { fill: var(--basis); }
+.body .b-muskel { fill: var(--muskel); }
+.body .b-haupt { fill: var(--rot); }
+.body .b-hilfs { fill: var(--rot-hell); fill-opacity: .75; }
+.body g > *, .body .b-basis { stroke: var(--bg); stroke-width: .9; stroke-linejoin: round; }
+.body .b-edit { cursor: pointer; }
+.body .b-faser path { fill: none; stroke: #000; stroke-opacity: .28; stroke-width: .5; stroke-linecap: round; pointer-events: none; }
+.body .b-label { fill: var(--matt); font-size: 11px; letter-spacing: .15em; text-anchor: middle; font-weight: 600; }
+.legende { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; font-size: 14px; color: #d4d7dd; }
+.legende i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; }
+.lg-haupt { background: var(--rot); }
+.lg-hilfs { background: var(--rot-hell); opacity: .8; }
+.ueb-detail { display: grid; grid-template-columns: minmax(280px, 1fr) 1fr; gap: 20px; align-items: start; }
+@media (max-width: 760px) { .ueb-detail { grid-template-columns: 1fr; } }
+.tipps { margin: 0; padding-left: 22px; }
+.tipps li { margin: 6px 0; }
+
+/* ---------- Training läuft ---------- */
+.lauf { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; padding: 12px 20px calc(16px + var(--safe-b)); gap: 14px;
+  background: radial-gradient(ellipse at 30% 0%, #1d2230 0%, var(--bg) 60%); }
+.lauf-oben { display: flex; align-items: center; gap: 14px; }
+.lauf-titel { flex: 1; color: var(--matt); font-weight: 600; }
+.lauf-runde { font-size: 18px; color: var(--matt); }
+.lauf-runde b { color: var(--text); font-size: 24px; }
+.hud { background: #16181d; border: 1px solid #262a33; border-radius: 18px; padding: 16px 22px 18px; box-shadow: 0 8px 30px rgba(0,0,0,.35); }
+.hud-zeile { display: flex; align-items: baseline; gap: 12px; }
+.hud-name { flex: 1; text-align: center; font-size: clamp(24px, 4vw, 38px); font-weight: 700; letter-spacing: -0.01em; }
+.hud-nr { font-weight: 700; font-size: 20px; color: #d9dce2; }
+.segs { display: flex; gap: 8px; margin-top: 14px; }
+.seg { flex: 1; height: 8px; border-radius: 4px; background: #4a4f5a; overflow: hidden; }
+.seg.fertig { background: #fff; }
+.seg-fill { height: 100%; width: 0; background: var(--rot); border-radius: 4px; }
+.seg.aktiv .seg-fill { min-width: 14%; }
+.phase-bereit .seg.aktiv .seg-fill, .phase-vorlauf .seg.aktiv .seg-fill { width: 0; }
+.lauf-haupt { flex: 1; display: grid; grid-template-columns: 1.05fr 1fr; gap: 24px; align-items: center; }
+.lauf-figur .body-paar .body { max-width: 300px; }
+.lauf-figur .legende { align-items: center; text-align: center; }
+.lauf-steuer { display: flex; flex-direction: column; align-items: stretch; gap: 4px; max-width: 460px; width: 100%; justify-self: center; }
+.ring-box { position: relative; width: min(300px, 70vw, 34vh);aspect-ratio: 1; margin: 0 auto 8px; }
+.ring { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring-bg { fill: none; stroke: #262a33; stroke-width: 12; }
+.ring-vg { fill: none; stroke: var(--rot); stroke-width: 12; stroke-linecap: round; stroke-dasharray: 553; transition: stroke-dashoffset .1s linear; }
+.phase-vorlauf .ring-vg { stroke: #ffcc00; }
+.phase-pause .ring-vg { stroke: var(--matt); }
+.phase-bereit .ring-vg { stroke: #3a404c; }
+.ring-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.zeit { font-size: clamp(64px, 11vw, 96px); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; line-height: 1; }
+.phase { color: var(--matt); font-size: 17px; margin-top: 6px; text-align: center; padding: 0 30px; }
+.phase-bereit .phase { color: var(--gruen); font-weight: 600; }
+.gewicht { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 4px 0 10px; color: var(--matt); }
+.gewicht input { width: 90px; text-align: center; font-size: 22px; font-weight: 700; padding: 6px; min-height: 44px; }
+.lauf-steuer .tipps { color: #d4d7dd; font-size: 16px; margin-top: 16px; }
+.naechste { color: var(--matt); font-size: 15px; margin-top: 10px; text-align: center; border-top: 1px solid var(--linie); padding-top: 12px; }
+.naechste b { color: var(--text); }
+.schliessen { background: rgba(255,255,255,.08); }
+@media (max-width: 760px), (orientation: portrait) and (max-width: 900px) {
+  .lauf-haupt { grid-template-columns: 1fr; gap: 10px; align-items: start; }
+  .lauf-figur .body-paar .body { max-width: 160px; }
+  .lauf-figur .legende { font-size: 13px; }
+  .ring-box { width: min(240px, 60vw); }
+}
+
+/* ---------- Zusammenfassung & Verlauf ---------- */
+.fertig-karte { text-align: center; padding: 28px; }
+.gross-zahl { font-size: 72px; font-weight: 800; color: var(--rot); line-height: 1; }
+.gross-zahl small { font-size: 32px; color: var(--matt); }
+.fertig-meta { color: var(--matt); margin-top: 8px; }
+.kacheln { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+.kachel { background: var(--karte); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; }
+.kachel b { font-size: 28px; }
+.kachel span { color: var(--matt); font-size: 14px; }
+.kal { overflow-x: auto; }
+.kal-raster { display: flex; gap: 5px; }
+.kal-woche { display: flex; flex-direction: column; gap: 5px; flex: none; }
+.kal-tag { width: 24px; height: 24px; border-radius: 5px; background: var(--karte2); }
+.kal-tag.an { background: var(--rot); }
+.kal-tag.zukunft { opacity: .25; }
+.kal-leg { color: var(--matt); font-size: 13px; margin-top: 10px; }
+.notiz { margin-top: 12px; white-space: pre-wrap; }
+.tabelle { width: 100%; border-collapse: collapse; }
+.tabelle th { text-align: left; color: var(--matt); font-weight: 500; font-size: 14px; padding: 6px 4px; }
+.tabelle td { padding: 10px 4px; border-top: 1px solid var(--linie); }
+.kurve { width: 100%; height: auto; }
+.kurve-linie { fill: none; stroke: var(--rot); stroke-width: 3; stroke-linejoin: round; }
+.kurve-pkt { fill: var(--rot); }
+.kurve-txt { fill: var(--text); font-size: 14px; text-anchor: middle; }
+
+/* ---------- Tableiste & Meldung ---------- */
+#tabs { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 6px;
+  background: rgba(15,17,21,.92); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid var(--linie); padding: 6px 10px calc(6px + var(--safe-b)); }
+#tabs:empty { display: none; }
+.tab { flex: 1; max-width: 160px; border: 0; background: none; color: var(--matt); display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px; font-size: 12px; cursor: pointer; }
+.tab svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tab.an { color: var(--rot); }
+#toast { position: fixed; left: 50%; bottom: calc(90px + var(--safe-b)); transform: translate(-50%, 20px); background: #fff; color: #000;
+  padding: 10px 18px; border-radius: 22px; font-weight: 600; opacity: 0; pointer-events: none; transition: .25s; z-index: 10; }
+#toast.zeigen { opacity: 1; transform: translate(-50%, 0); }
+
+/* iPhone hochkant: Start-Knopf muss ohne Scrollen sichtbar sein */
+@media (max-width: 600px) {
+  .lauf { padding: 8px 14px calc(12px + var(--safe-b)); gap: 10px; }
+  .hud { padding: 12px 14px 14px; }
+  .hud-name { font-size: 22px; }
+  .lauf-figur .body-paar .body { max-width: 95px; }
+  .lauf-figur .legende { font-size: 12px; margin-top: 4px; }
+  .ring-box { width: 170px; margin-bottom: 4px; }
+  .zeit { font-size: 56px; }
+  .knopf.riesig { min-height: 68px; font-size: 22px; }
+  .gewicht { margin: 0 0 6px; }
+}
