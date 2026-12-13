@@ -55,8 +55,10 @@ function sekText(s) {
   if (s < 60) return s + ' s';
   return (s % 60) ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' min' : (s / 60) + ' min';
 }
+const satzZahl = (it) => Math.max(1, Number(it.saetze) || 1);
+const satzText = (it) => satzZahl(it) > 1 ? satzZahl(it) + ' Sätze · ' : '';
 function progDauer(p) {
-  const sek = p.items.reduce((a, it) => a + Number(it.sek || 0) + 10, 0) * p.runden;
+  const sek = p.items.reduce((a, it) => a + (Number(it.sek || 0) + 10) * satzZahl(it), 0) * p.runden;
   return Math.max(1, Math.round(sek / 60));
 }
 const datumLang = (iso) => new Date(iso).toLocaleDateString('de-AT', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -139,7 +141,7 @@ function vProgramm({ id }) {
       <div class="nr">${i + 1}</div>
       <div class="mini">${Body.svg('vorne', u.p, u.s)}${Body.svg('hinten', u.p, u.s)}</div>
       <div class="zeile-text"><b>${esc(u.name)}</b>
-        <span>${sekText(Number(it.sek))}${it.wdh ? ' · ' + esc(it.wdh) : ''} · ${esc(GERAETE[u.geraet]?.name || '')}</span></div>
+        <span>${satzText(it)}${it.wdh ? esc(it.wdh) + ' · ' : ''}${sekText(Number(it.sek))}${satzZahl(it) > 1 ? ' je Satz' : ''} · ${esc(GERAETE[u.geraet]?.name || '')}</span></div>
     </div>`;
   }).join('');
   return kopf(p.name, { sub: `${p.items.length} Übungen · ${p.runden} ${p.runden === 1 ? 'Runde' : 'Runden'} · ca. ${progDauer(p)} min`,
@@ -154,8 +156,9 @@ function vProgEdit() {
     <div class="edit-zeile">
       <div class="nr">${i + 1}</div>
       <select data-f="item-ex" data-i="${i}">${uebungsOptionen(it.ex)}</select>
-      <label class="feld-klein">Sek.<input type="number" inputmode="numeric" min="5" step="5" value="${it.sek}" data-f="item-sek" data-i="${i}"></label>
-      <label class="feld-klein breiter">Wdh./Ziel<input type="text" value="${esc(it.wdh || '')}" placeholder="z. B. 10 ×" data-f="item-wdh" data-i="${i}"></label>
+      <label class="feld-klein">Sätze<input type="number" inputmode="numeric" min="1" max="10" step="1" value="${satzZahl(it)}" data-f="item-saetze" data-i="${i}"></label>
+      <label class="feld-klein breiter">Wdh. je Satz<input type="text" value="${esc(it.wdh || '')}" placeholder="z. B. 8 ×" data-f="item-wdh" data-i="${i}"></label>
+      <label class="feld-klein">Sek. je Satz<input type="number" inputmode="numeric" min="5" step="5" value="${it.sek}" data-f="item-sek" data-i="${i}"></label>
       <div class="edit-knoepfe">
         <button class="ikon" data-a="item-hoch" data-i="${i}" ${i === 0 ? 'disabled' : ''} aria-label="Nach oben">↑</button>
         <button class="ikon" data-a="item-runter" data-i="${i}" ${i === d.items.length - 1 ? 'disabled' : ''} aria-label="Nach unten">↓</button>
@@ -230,6 +233,7 @@ function vLauf() {
     </div>
     <div class="hud">
       <div class="hud-zeile"><span class="hud-name">${st.wdh ? esc(st.wdh) + ' ' : ''}${esc(u.name)}</span><span class="hud-nr">${st.idx + 1}/${L.n}</span></div>
+      ${st.saetze > 1 ? `<div class="hud-satz">${Array.from({ length: st.saetze }, (_, k) => `<i class="${k < st.satz - 1 ? 'fertig' : k === st.satz - 1 ? 'aktiv' : ''}"></i>`).join('')}<span>Satz <b>${st.satz}</b> von ${st.saetze}</span></div>` : ''}
       <div class="segs">${segs}</div>
     </div>
     <div class="lauf-haupt">
@@ -249,7 +253,7 @@ function vLauf() {
         ${gewicht}
         ${knoepfe}
         <ul class="tipps">${(u.tipps || []).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
-        <div class="naechste">${naechster ? `Als Nächstes: <b>${esc(ueb(naechster.ex).name)}</b> · ${sekText(Number(naechster.sek))}${naechster.runde !== st.runde ? ` · Runde ${naechster.runde}` : ''}` : '<b>Letzte Übung!</b>'}</div>
+        <div class="naechste">${naechster ? `Als Nächstes: <b>${naechster.saetze > 1 ? `Satz ${naechster.satz}/${naechster.saetze} · ` : ''}${esc(ueb(naechster.ex).name)}</b> · ${sekText(Number(naechster.sek))}${naechster.runde !== st.runde ? ` · Runde ${naechster.runde}` : ''}` : '<b>Letzte Übung!</b>'}</div>
       </div>
     </div>
   </div>`;
@@ -259,7 +263,10 @@ function starteTraining(pid) {
   const p = prog(pid);
   if (!p || !p.items.length) { toast('Das Programm hat noch keine Übungen.'); return; }
   const schritte = [];
-  for (let r = 1; r <= p.runden; r++) p.items.forEach((it, idx) => schritte.push({ ...it, runde: r, idx }));
+  for (let r = 1; r <= p.runden; r++) p.items.forEach((it, idx) => {
+    const n = satzZahl(it);
+    for (let satz = 1; satz <= n; satz++) schritte.push({ ...it, runde: r, idx, satz, saetze: n });
+  });
   const kg = {};
   p.items.forEach((it) => { const u = ueb(it.ex); if (mitGewicht(u)) kg[u.id] = letztesGewicht(u.id) || it.kg || ''; });
   lauf = { pid, name: p.name, runden: p.runden, n: p.items.length, schritte, i: 0, phase: 'bereit',
@@ -271,7 +278,7 @@ function starteTraining(pid) {
 function laufStart() {
   ton(0, 0.01); // Audio auf iOS freischalten (braucht Fingertipp)
   const st = lauf.schritte[lauf.i];
-  sag(`${st.wdh ? st.wdh.replace('×', 'mal') + ' ' : ''}${ueb(st.ex).name}`);
+  sag(`${st.saetze > 1 ? `Satz ${st.satz}. ` : ''}${st.wdh ? st.wdh.replace('×', 'mal') + ' ' : ''}${ueb(st.ex).name}`);
   lauf.hinweis = '';
   if (D.einst.vorlauf > 0) { lauf.phase = 'vorlauf'; lauf.endeUm = Date.now() + D.einst.vorlauf * 1000; }
   else { lauf.phase = 'laeuft'; lauf.endeUm = Date.now() + st.sek * 1000; ton(1320, 0.3); }
@@ -285,7 +292,7 @@ function schrittFertig(status) {
   const u = ueb(st.ex);
   const gelaufen = status === 'ok' ? Number(st.sek)
     : lauf.phase === 'bereit' || lauf.phase === 'vorlauf' ? 0 : Math.round(Number(st.sek) - lauf.rest / 1000);
-  lauf.erg[lauf.i] = { ex: st.ex, runde: st.runde, sek: gelaufen, kg: mitGewicht(u) ? (Number(lauf.kg[u.id]) || null) : null,
+  lauf.erg[lauf.i] = { ex: st.ex, runde: st.runde, satz: st.satz || 1, sek: gelaufen, kg: mitGewicht(u) ? (Number(lauf.kg[u.id]) || null) : null,
                        status: gelaufen > 0 ? (status === 'ok' ? 'ok' : 'teil') : 'skip' };
   tickStop();
   lauf.i++;
@@ -294,8 +301,10 @@ function schrittFertig(status) {
   if (status === 'ok') {
     ton(1320, 0.5);
     const n = lauf.schritte[lauf.i];
-    lauf.hinweis = 'Zeit um – gut gemacht!';
-    sag(`Fertig. Als Nächstes ${ueb(n.ex).name}`);
+    lauf.hinweis = n.idx === st.idx && n.runde === st.runde ? 'Satz geschafft – Pause, dann Start' : 'Zeit um – gut gemacht!';
+    sag(n.saetze > 1 && n.idx === st.idx && n.runde === st.runde
+      ? `Satz geschafft. Kurz durchatmen, dann Satz ${n.satz}.`
+      : `Fertig. Als Nächstes ${ueb(n.ex).name}`);
   } else lauf.hinweis = '';
   render();
 }
@@ -380,7 +389,7 @@ function vFertig() {
   const gefuehle = [['leicht', 'Leicht'], ['gut', 'Genau richtig'], ['hart', 'Hart']];
   return kopf('Training beendet') +
     `<div class="karte fertig-karte">
-      <div class="gross-zahl">${z.erledigt}<small>/${z.schritte}</small></div><div>Übungen geschafft</div>
+      <div class="gross-zahl">${z.erledigt}<small>/${z.schritte}</small></div><div>Sätze geschafft</div>
       <div class="fertig-meta">${esc(z.name)} · ${dauerText(z.dauer)}</div>
     </div>
     <h2>Wie war’s?</h2>
@@ -420,7 +429,7 @@ function vVerlauf() {
   const eintraege = [...D.log].reverse().map((l) => `
     <button class="zeile knopf-zeile" data-a="log" data-id="${l.id}">
       <div class="zeile-text"><b>${esc(l.name)}</b>
-        <span>${datumLang(l.datum)}, ${uhrzeit(l.datum)} · ${dauerText(l.dauer)} · ${l.erledigt}/${l.schritte} Übungen${l.gefuehl ? ' · ' + ({ leicht: 'leicht', gut: 'genau richtig', hart: 'hart' }[l.gefuehl]) : ''}</span></div>
+        <span>${datumLang(l.datum)}, ${uhrzeit(l.datum)} · ${dauerText(l.dauer)} · ${l.erledigt}/${l.schritte} Sätze${l.gefuehl ? ' · ' + ({ leicht: 'leicht', gut: 'genau richtig', hart: 'hart' }[l.gefuehl]) : ''}</span></div>
       <span class="pfeil">›</span>
     </button>`).join('');
 
@@ -449,12 +458,12 @@ function vLog({ id }) {
   return kopf(l.name, { sub: `${datumLang(l.datum)}, ${uhrzeit(l.datum)}` }) +
     `<div class="kacheln">
       <div class="kachel"><b>${dauerText(l.dauer)}</b><span>Dauer</span></div>
-      <div class="kachel"><b>${l.erledigt}/${l.schritte}</b><span>Übungen</span></div>
+      <div class="kachel"><b>${l.erledigt}/${l.schritte}</b><span>Sätze</span></div>
       <div class="kachel"><b>${l.gefuehl ? { leicht: 'Leicht', gut: 'Passt', hart: 'Hart' }[l.gefuehl] : '–'}</b><span>Gefühl</span></div>
     </div>
     ${l.notiz ? `<div class="karte notiz">${esc(l.notiz)}</div>` : ''}
     <h2>Übungen</h2>
-    <div class="karte"><table class="tabelle"><thead><tr><th>Übung</th><th>Runden</th><th>Gewicht</th></tr></thead><tbody>${zeilen}</tbody></table></div>
+    <div class="karte"><table class="tabelle"><thead><tr><th>Übung</th><th>Sätze</th><th>Gewicht</th></tr></thead><tbody>${zeilen}</tbody></table></div>
     <div class="aktionen"><button class="knopf rot-text" data-a="log-loeschen" data-id="${l.id}">Eintrag löschen</button></div>`;
 }
 
@@ -590,7 +599,7 @@ const AKTIONEN = {
   runden: (el) => { ui.entwurf.runden = Math.max(1, Math.min(20, ui.entwurf.runden + Number(el.dataset.d))); render(); },
   'item-neu': () => {
     const it = ui.entwurf.items;
-    it.push({ ex: it.length ? it[it.length - 1].ex : D.uebungen[0].id, sek: it.length ? it[it.length - 1].sek : 30, wdh: '' });
+    it.push({ ex: it.length ? it[it.length - 1].ex : D.uebungen[0].id, sek: it.length ? it[it.length - 1].sek : 30, wdh: '', saetze: 1 });
     render();
   },
   'item-hoch': (el) => { const i = +el.dataset.i, a = ui.entwurf.items; [a[i - 1], a[i]] = [a[i], a[i - 1]]; render(); },
@@ -601,7 +610,8 @@ const AKTIONEN = {
     if (!d.name.trim()) { toast('Bitte einen Namen eingeben.'); return; }
     if (!d.items.length) { toast('Bitte mindestens eine Übung hinzufügen.'); return; }
     const neu = { id: d.id, name: d.name.trim(), runden: d.runden,
-                  items: d.items.map((it) => ({ ex: it.ex, sek: Math.max(5, Number(it.sek) || 30), wdh: (it.wdh || '').trim() })) };
+                  items: d.items.map((it) => ({ ex: it.ex, sek: Math.max(5, Number(it.sek) || 30), wdh: (it.wdh || '').trim(),
+                                                saetze: Math.min(10, satzZahl(it)) })) };
     const i = D.programme.findIndex((p) => p.id === d.id);
     if (i >= 0) D.programme[i] = neu; else D.programme.push(neu);
     speichere(); toast('Programm gespeichert');
@@ -707,6 +717,7 @@ document.addEventListener('input', (ev) => {
   else if (f === 'tipps' && d) d.tipps = el.value.split('\n');
   else if (f === 'item-sek') d.items[+el.dataset.i].sek = el.value;
   else if (f === 'item-wdh') d.items[+el.dataset.i].wdh = el.value;
+  else if (f === 'item-saetze') d.items[+el.dataset.i].saetze = el.value;
   else if (f === 'notiz' && ui.zusammenfassung) ui.zusammenfassung.notiz = el.value;
   else if (f === 'kg' && lauf) lauf.kg[el.dataset.ex] = el.value === '' ? '' : Number(el.value);
 });

@@ -88,16 +88,16 @@ input[type=text], input[type=number], textarea, select {
 textarea { resize: vertical; }
 .stepper { display: flex; align-items: center; gap: 16px; color: var(--text); }
 .stepper b { font-size: 22px; min-width: 30px; text-align: center; }
-.edit-zeile { display: grid; grid-template-columns: 30px 1fr 90px 150px auto; gap: 10px; align-items: end; background: var(--karte); border-radius: 14px; padding: 12px; }
+.edit-zeile { display: grid; grid-template-columns: 30px 1fr 70px 150px 90px auto; gap: 10px; align-items: end; background: var(--karte); border-radius: 14px; padding: 12px; }
 .edit-zeile .nr { align-self: center; }
 .feld-klein { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--matt); }
 .edit-knoepfe { display: flex; gap: 6px; }
 @media (max-width: 760px) {
-  .edit-zeile { grid-template-columns: 30px 1fr 1fr; }
-  .edit-zeile select { grid-column: 2 / 4; }
+  .edit-zeile { grid-template-columns: 30px 1fr 1.4fr 1fr; }
+  .edit-zeile select { grid-column: 2 / 5; }
   .edit-zeile .feld-klein { grid-column: span 1; }
   .edit-zeile .feld-klein:first-of-type { grid-column: 2; }
-  .edit-knoepfe { grid-column: 1 / 4; justify-content: flex-end; }
+  .edit-knoepfe { grid-column: 1 / 5; justify-content: flex-end; }
 }
 .chips { display: flex; gap: 8px; overflow-x: auto; padding: 6px 0 2px; scrollbar-width: none; }
 .chip { flex: none; border: 0; background: var(--karte); border-radius: 20px; padding: 9px 16px; font-size: 15px; cursor: pointer; }
@@ -146,6 +146,12 @@ textarea { resize: vertical; }
 .hud-zeile { display: flex; align-items: baseline; gap: 12px; }
 .hud-name { flex: 1; text-align: center; font-size: clamp(24px, 4vw, 38px); font-weight: 700; letter-spacing: -0.01em; }
 .hud-nr { font-weight: 700; font-size: 20px; color: #d9dce2; }
+.hud-satz { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 2px 0 10px; color: #d9dce2; font-size: 15px; }
+.hud-satz i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #4a505c; }
+.hud-satz i.fertig { background: #d9dce2; border-color: #d9dce2; }
+.hud-satz i.aktiv { background: var(--rot); border-color: var(--rot); }
+.hud-satz span { margin-left: 6px; }
+.hud-satz b { color: var(--rot); }
 .segs { display: flex; gap: 8px; margin-top: 14px; }
 .seg { flex: 1; height: 8px; border-radius: 4px; background: #4a4f5a; overflow: hidden; }
 .seg.fertig { background: #fff; }

@@ -1,5 +1,5 @@
 /* Offline-Speicher: bei jeder Änderung an der App VERSION erhöhen */
-const VERSION = 'kellertraining-v2';
+const VERSION = 'kellertraining-v3';
 const DATEIEN = ['./', 'index.html', 'css/app.css', 'js/data.js', 'js/body.js', 'js/app.js',
   'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
@@ -10,11 +10,11 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n !== VERSION).map((n) => caches.delete(n))))
     .then(() => self.clients.claim()));
 });
-// Erst Netz (damit Updates ankommen), ohne Netz aus dem Speicher
+// Erst Netz (immer beim Server nachfragen, damit Updates sofort ankommen), ohne Netz aus dem Speicher
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   e.respondWith(
-    fetch(e.request).then((r) => {
+    fetch(e.request, { cache: 'no-cache' }).then((r) => {
       const kopie = r.clone();
       caches.open(VERSION).then((c) => c.put(e.request, kopie));
       return r;
