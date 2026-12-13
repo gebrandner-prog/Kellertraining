@@ -1,5 +1,5 @@
 /* Offline-Speicher: bei jeder Änderung an der App VERSION erhöhen */
-const VERSION = 'kellertraining-v5';
+const VERSION = 'kellertraining-v6';
 const DATEIEN = ['./', 'index.html', 'css/app.css', 'js/data.js', 'js/body.js', 'js/app.js',
   'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 

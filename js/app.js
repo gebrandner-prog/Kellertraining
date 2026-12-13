@@ -21,6 +21,10 @@ function ladeDaten() {
     d.seed = SEED_VERSION;
   }
   d.einst = Object.assign({ toene: true, stimme: true, vorlauf: 3 }, d.einst || {});
+  if (!d.mig2) {  // ab jetzt: leeres Feld im Programm = Standard der Übung
+    d.programme.forEach((p) => p.items.forEach((it) => { if (Number(it.saetze) === 1) delete it.saetze; }));
+    d.mig2 = 1;
+  }
   return d;
 }
 function ergaenzeStandards(d) {
@@ -55,8 +59,16 @@ function sekText(s) {
   if (s < 60) return s + ' s';
   return (s % 60) ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' min' : (s / 60) + ' min';
 }
-const satzZahl = (it) => Math.max(1, Number(it.saetze) || 1);
+// Werte einer Programm-Übung: was im Programm steht, sonst der Standard der Übung
+const zahl = (v) => (Number(v) > 0 ? Number(v) : null);
+const satzZahl = (it) => Math.min(10, zahl(it.saetze) || zahl(ueb(it.ex).saetze) || 1);
+const wdhVon = (it) => (it.wdh || '').trim() || (ueb(it.ex).wdh || '').trim();
+const kgVon = (it) => (mitGewicht(ueb(it.ex)) ? zahl(it.kg) || zahl(ueb(it.ex).kg) : null);
+const kgText = (kg) => String(kg).replace('.', ',') + ' kg';
 const satzText = (it) => satzZahl(it) > 1 ? satzZahl(it) + ' Sätze · ' : '';
+// Kurzbeschreibung der Standardwerte einer Übung, z. B. „3 Sätze · 8 × · 60 kg“
+const standardText = (u) => [zahl(u.saetze) > 1 ? zahl(u.saetze) + ' Sätze' : '', (u.wdh || '').trim(),
+  mitGewicht(u) && zahl(u.kg) ? kgText(zahl(u.kg)) : ''].filter(Boolean).join(' · ');
 // Kurzer, gut sprechbarer Name für Apples Sprachsteuerung („Tippe auf …“): ohne Zusätze nach ·, ohne (LH)/(KH), Klammern weg
 const sprechName = (n) => String(n).split('·')[0].replace(/\((LH|KH)\)/g, '').replace(/[()]/g, '').replace(/\s+/g, ' ').trim();
 function progDauer(p) {
@@ -143,7 +155,7 @@ function vProgramm({ id }) {
       <div class="nr">${i + 1}</div>
       <div class="mini">${Body.svg('vorne', u.p, u.s)}${Body.svg('hinten', u.p, u.s)}</div>
       <div class="zeile-text"><b>${esc(u.name)}</b>
-        <span>${satzText(it)}${it.wdh ? esc(it.wdh) + ' · ' : ''}${it.kg ? esc(String(it.kg).replace('.', ',')) + ' kg · ' : ''}${sekText(Number(it.sek))}${satzZahl(it) > 1 ? ' je Satz' : ''} · ${esc(GERAETE[u.geraet]?.name || '')}</span></div>
+        <span>${satzText(it)}${wdhVon(it) ? esc(wdhVon(it)) + ' · ' : ''}${kgVon(it) ? esc(kgText(kgVon(it))) + ' · ' : ''}${sekText(Number(it.sek))}${satzZahl(it) > 1 ? ' je Satz' : ''} · ${esc(GERAETE[u.geraet]?.name || '')}</span></div>
     </div>`;
   }).join('');
   return kopf(p.name, { sub: `${p.items.length} Übungen · ${p.runden} ${p.runden === 1 ? 'Runde' : 'Runden'} · ca. ${progDauer(p)} min`,
@@ -158,10 +170,10 @@ function vProgEdit() {
     <div class="edit-zeile">
       <div class="nr">${i + 1}</div>
       <select data-f="item-ex" data-i="${i}">${uebungsOptionen(it.ex)}</select>
-      <label class="feld-klein">Sätze<input type="number" inputmode="numeric" min="1" max="10" step="1" value="${satzZahl(it)}" data-f="item-saetze" data-i="${i}"></label>
-      <label class="feld-klein breiter">Wdh. je Satz<input type="text" value="${esc(it.wdh || '')}" placeholder="z. B. 8 ×" data-f="item-wdh" data-i="${i}"></label>
+      <label class="feld-klein">Sätze<input type="number" inputmode="numeric" min="1" max="10" step="1" value="${it.saetze ?? ''}" placeholder="${zahl(ueb(it.ex).saetze) || 1}" data-f="item-saetze" data-i="${i}"></label>
+      <label class="feld-klein breiter">Wdh. je Satz<input type="text" value="${esc(it.wdh || '')}" placeholder="${esc(ueb(it.ex).wdh || 'z. B. 8 ×')}" data-f="item-wdh" data-i="${i}"></label>
       <label class="feld-klein">Sek. je Satz<input type="number" inputmode="numeric" min="5" step="5" value="${it.sek}" data-f="item-sek" data-i="${i}"></label>
-      ${mitGewicht(ueb(it.ex)) ? `<label class="feld-klein">Gewicht kg<input type="number" inputmode="decimal" min="0" step="0.5" value="${it.kg ?? ''}" placeholder="${letztesGewicht(it.ex) || '–'}" data-f="item-kg" data-i="${i}"></label>` : '<div class="feld-leer"></div>'}
+      ${mitGewicht(ueb(it.ex)) ? `<label class="feld-klein">Gewicht kg<input type="number" inputmode="decimal" min="0" step="0.5" value="${it.kg ?? ''}" placeholder="${zahl(ueb(it.ex).kg) || letztesGewicht(it.ex) || '–'}" data-f="item-kg" data-i="${i}"></label>` : '<div class="feld-leer"></div>'}
       <div class="edit-knoepfe">
         <button class="ikon" data-a="item-hoch" data-i="${i}" ${i === 0 ? 'disabled' : ''} aria-label="Nach oben">↑</button>
         <button class="ikon" data-a="item-runter" data-i="${i}" ${i === d.items.length - 1 ? 'disabled' : ''} aria-label="Nach unten">↓</button>
@@ -268,10 +280,10 @@ function starteTraining(pid) {
   const schritte = [];
   for (let r = 1; r <= p.runden; r++) p.items.forEach((it, idx) => {
     const n = satzZahl(it);
-    for (let satz = 1; satz <= n; satz++) schritte.push({ ...it, runde: r, idx, satz, saetze: n });
+    for (let satz = 1; satz <= n; satz++) schritte.push({ ...it, wdh: wdhVon(it), runde: r, idx, satz, saetze: n });
   });
   const kg = {};
-  p.items.forEach((it) => { const u = ueb(it.ex); if (mitGewicht(u) && !(u.id in kg)) kg[u.id] = it.kg || letztesGewicht(u.id) || ''; });
+  p.items.forEach((it) => { const u = ueb(it.ex); if (mitGewicht(u) && !(u.id in kg)) kg[u.id] = kgVon(it) || letztesGewicht(u.id) || ''; });
   lauf = { pid, name: p.name, runden: p.runden, n: p.items.length, schritte, i: 0, phase: 'bereit',
            start: new Date().toISOString(), erg: {}, kg, rest: 0, endeUm: 0, hinweis: '' };
   wachHalten(true);
@@ -517,6 +529,7 @@ function vUebung({ id }) {
         ${u.s.length ? `<span><i class="lg-hilfs"></i>${u.s.map((m) => MUSKELN[m]).join(', ')}</span>` : ''}</div>
       </div>
       <div>
+        ${standardText(u) ? `<h2>Standard</h2><p class="leer">${esc(standardText(u))}</p>` : ''}
         <h2>Ausführung</h2><ul class="tipps karte">${(u.tipps || []).map((t) => `<li>${esc(t)}</li>`).join('') || '<li>Noch keine Hinweise.</li>'}</ul>
         <h2>In Programmen</h2><p class="leer">${inProg.length ? inProg.map(esc).join(' · ') : 'In keinem Programm.'}</p>
         ${kurve ? `<h2>Gewichtsverlauf</h2><div class="karte">${kurve}</div>` : ''}
@@ -537,6 +550,14 @@ function vUebEdit() {
         <label class="feld">Name<input type="text" value="${esc(d.name)}" data-f="name" placeholder="z. B. Turkish Get-up"></label>
         <label class="feld">Gerät<select data-f="geraet">${Object.entries(GERAETE).map(([k, g]) => `<option value="${k}"${d.geraet === k ? ' selected' : ''}>${esc(g.name)}</option>`).join('')}</select></label>
         <label class="feld">Ausführung (ein Hinweis pro Zeile)<textarea rows="4" data-f="tipps">${esc((d.tipps || []).join('\n'))}</textarea></label>
+        <div class="feld">Standard fürs Training
+          <p class="hinweis">Gilt in allen Programmen, in denen du bei dieser Übung nichts anderes einträgst.</p>
+          <div class="standard-felder">
+            <label class="feld-klein">Sätze<input type="number" inputmode="numeric" min="1" max="10" step="1" value="${d.saetze ?? ''}" placeholder="1" data-f="ueb-saetze"></label>
+            <label class="feld-klein">Wdh. je Satz<input type="text" value="${esc(d.wdh || '')}" placeholder="z. B. 8 ×" data-f="ueb-wdh"></label>
+            ${mitGewicht(d) ? `<label class="feld-klein">Gewicht kg<input type="number" inputmode="decimal" min="0" step="0.5" value="${d.kg ?? ''}" placeholder="${letztesGewicht(d.id) || '–'}" data-f="ueb-kg"></label>` : ''}
+          </div>
+        </div>
       </div>
     </div>
     <div class="aktionen">
@@ -620,7 +641,7 @@ const AKTIONEN = {
   runden: (el) => { ui.entwurf.runden = Math.max(1, Math.min(20, ui.entwurf.runden + Number(el.dataset.d))); render(); },
   'item-neu': () => {
     const it = ui.entwurf.items;
-    it.push({ ex: it.length ? it[it.length - 1].ex : D.uebungen[0].id, sek: it.length ? it[it.length - 1].sek : 30, wdh: '', saetze: 1 });
+    it.push({ ex: it.length ? it[it.length - 1].ex : D.uebungen[0].id, sek: it.length ? it[it.length - 1].sek : 30, wdh: '' });
     render();
   },
   'item-hoch': (el) => { const i = +el.dataset.i, a = ui.entwurf.items; [a[i - 1], a[i]] = [a[i], a[i - 1]]; render(); },
@@ -632,8 +653,8 @@ const AKTIONEN = {
     if (!d.items.length) { toast('Bitte mindestens eine Übung hinzufügen.'); return; }
     const neu = { id: d.id, name: d.name.trim(), runden: d.runden,
                   items: d.items.map((it) => ({ ex: it.ex, sek: Math.max(5, Number(it.sek) || 30), wdh: (it.wdh || '').trim(),
-                                                saetze: Math.min(10, satzZahl(it)),
-                                                kg: mitGewicht(ueb(it.ex)) && Number(it.kg) > 0 ? Number(it.kg) : null })) };
+                                                saetze: zahl(it.saetze) ? Math.min(10, zahl(it.saetze)) : null,
+                                                kg: mitGewicht(ueb(it.ex)) ? zahl(it.kg) : null })) };
     const i = D.programme.findIndex((p) => p.id === d.id);
     if (i >= 0) D.programme[i] = neu; else D.programme.push(neu);
     speichere(); toast('Programm gespeichert');
@@ -683,7 +704,9 @@ const AKTIONEN = {
   'ueb-speichern': () => {
     const d = ui.entwurf;
     if (!d.name.trim()) { toast('Bitte einen Namen eingeben.'); return; }
-    const neu = { id: d.id, name: d.name.trim(), geraet: d.geraet, p: d.p, s: d.s, tipps: (d.tipps || []).filter((t) => t.trim()) };
+    const neu = { id: d.id, name: d.name.trim(), geraet: d.geraet, p: d.p, s: d.s, tipps: (d.tipps || []).filter((t) => t.trim()),
+                  saetze: zahl(d.saetze) ? Math.min(10, zahl(d.saetze)) : null, wdh: (d.wdh || '').trim(),
+                  kg: mitGewicht(d) ? zahl(d.kg) : null };
     const i = D.uebungen.findIndex((u) => u.id === d.id);
     if (i >= 0) D.uebungen[i] = neu; else D.uebungen.push(neu);
     speichere(); toast('Übung gespeichert');
@@ -741,6 +764,9 @@ document.addEventListener('input', (ev) => {
   else if (f === 'item-wdh') d.items[+el.dataset.i].wdh = el.value;
   else if (f === 'item-saetze') d.items[+el.dataset.i].saetze = el.value;
   else if (f === 'item-kg') d.items[+el.dataset.i].kg = el.value;
+  else if (f === 'ueb-saetze') d.saetze = el.value;
+  else if (f === 'ueb-wdh') d.wdh = el.value;
+  else if (f === 'ueb-kg') d.kg = el.value;
   else if (f === 'notiz' && ui.zusammenfassung) ui.zusammenfassung.notiz = el.value;
   else if (f === 'kg' && lauf) lauf.kg[el.dataset.ex] = el.value === '' ? '' : Number(el.value);
 });
@@ -748,7 +774,7 @@ document.addEventListener('change', (ev) => {
   const el = ev.target, f = el.dataset.f;
   if (!f) return;
   if (f === 'item-ex') { const it = ui.entwurf.items[+el.dataset.i]; it.ex = el.value; if (!mitGewicht(ueb(it.ex))) it.kg = ''; render(); }
-  else if (f === 'geraet') ui.entwurf.geraet = el.value;
+  else if (f === 'geraet') { ui.entwurf.geraet = el.value; render(); }
   else if (f.startsWith('einst-')) {
     const k = f.slice(6);
     D.einst[k] = el.type === 'checkbox' ? el.checked : Number(el.value);
