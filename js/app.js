@@ -57,6 +57,8 @@ function sekText(s) {
 }
 const satzZahl = (it) => Math.max(1, Number(it.saetze) || 1);
 const satzText = (it) => satzZahl(it) > 1 ? satzZahl(it) + ' Sätze · ' : '';
+// Kurzer, gut sprechbarer Name für Apples Sprachsteuerung („Tippe auf …“): ohne Zusätze nach ·, ohne (LH)/(KH), Klammern weg
+const sprechName = (n) => String(n).split('·')[0].replace(/\((LH|KH)\)/g, '').replace(/[()]/g, '').replace(/\s+/g, ' ').trim();
 function progDauer(p) {
   const sek = p.items.reduce((a, it) => a + (Number(it.sek || 0) + 10) * satzZahl(it), 0) * p.runden;
   return Math.max(1, Math.round(sek / 60));
@@ -119,7 +121,7 @@ function kopf(titel, opt = {}) {
 function vTraining() {
   const karten = D.programme.map((p) => {
     const letzt = [...D.log].reverse().find((l) => l.pid === p.id);
-    return `<button class="karte prog-karte" data-a="prog" data-id="${p.id}">
+    return `<button class="karte prog-karte" data-a="prog" data-id="${p.id}" aria-label="${esc(sprechName(p.name))}">
       <div class="prog-name">${esc(p.name)}</div>
       <div class="prog-meta">${p.items.length} Übungen · ${p.runden} ${p.runden === 1 ? 'Runde' : 'Runden'} · ca. ${progDauer(p)} min</div>
       <div class="tags">${geraeteVon(p).map((g) => `<span class="tag">${esc(g)}</span>`).join('')}</div>
@@ -129,7 +131,7 @@ function vTraining() {
   const heute = new Date().toLocaleDateString('de-AT', { weekday: 'long', day: 'numeric', month: 'long' });
   return kopf('Kellertraining', { sub: heute }) +
     `<div class="raster">${karten}</div>
-     <button class="knopf zweit breit" data-a="prog-neu">+ Neues Programm</button>`;
+     <button class="knopf zweit breit" data-a="prog-neu" aria-label="Neues Programm">+ Neues Programm</button>`;
 }
 
 function vProgramm({ id }) {
@@ -146,7 +148,7 @@ function vProgramm({ id }) {
   }).join('');
   return kopf(p.name, { sub: `${p.items.length} Übungen · ${p.runden} ${p.runden === 1 ? 'Runde' : 'Runden'} · ca. ${progDauer(p)} min`,
                         rechts: `<button class="knopf klein zweit" data-a="prog-edit" data-id="${p.id}">Bearbeiten</button>` }) +
-    `<button class="knopf haupt breit gross" data-a="start" data-id="${p.id}">▶ Training starten</button>
+    `<button class="knopf haupt breit gross" data-a="start" data-id="${p.id}" aria-label="Training starten">▶ Training starten</button>
      <h2>Ablauf pro Runde</h2><div class="liste">${liste}</div>`;
 }
 
@@ -171,13 +173,13 @@ function vProgEdit() {
       <label class="feld">Name<input type="text" value="${esc(d.name)}" data-f="name" placeholder="z. B. Beine & Rücken"></label>
       <div class="feld">Runden
         <div class="stepper">
-          <button class="ikon" data-a="runden" data-d="-1">−</button><b>${d.runden}</b><button class="ikon" data-a="runden" data-d="1">+</button>
+          <button class="ikon" data-a="runden" data-d="-1" aria-label="Weniger Runden">−</button><b>${d.runden}</b><button class="ikon" data-a="runden" data-d="1" aria-label="Mehr Runden">+</button>
         </div>
       </div>
     </div>
     <h2>Übungen (eine Runde)</h2>
     <div class="liste">${zeilen || '<p class="leer">Noch keine Übungen.</p>'}</div>
-    <button class="knopf zweit breit" data-a="item-neu">+ Übung hinzufügen</button>
+    <button class="knopf zweit breit" data-a="item-neu" aria-label="Übung hinzufügen">+ Übung hinzufügen</button>
     <div class="aktionen">
       <button class="knopf haupt" data-a="prog-speichern">Speichern</button>
       <button class="knopf zweit" data-a="zurueck">Abbrechen</button>
@@ -204,26 +206,26 @@ function vLauf() {
 
   let knoepfe;
   if (L.phase === 'bereit') {
-    knoepfe = `<button class="knopf haupt riesig" data-a="lauf-start">▶ Start</button>
+    knoepfe = `<button class="knopf haupt riesig" data-a="lauf-start" aria-label="Start">▶ Start</button>
       <div class="knopf-reihe">
-        <button class="knopf zweit" data-a="lauf-zurueck" ${L.i === 0 ? 'disabled' : ''}>‹ Zurück</button>
-        <button class="knopf zweit" data-a="lauf-skip">Überspringen ›</button>
+        <button class="knopf zweit" data-a="lauf-zurueck" ${L.i === 0 ? 'disabled' : ''} aria-label="Zurück">‹ Zurück</button>
+        <button class="knopf zweit" data-a="lauf-skip" aria-label="Überspringen">Überspringen ›</button>
       </div>`;
   } else if (L.phase === 'pause') {
-    knoepfe = `<button class="knopf haupt riesig" data-a="lauf-weiter">▶ Weiter</button>
-      <div class="knopf-reihe"><button class="knopf zweit" data-a="lauf-skip">Übung beenden ›</button></div>`;
+    knoepfe = `<button class="knopf haupt riesig" data-a="lauf-weiter" aria-label="Weiter">▶ Weiter</button>
+      <div class="knopf-reihe"><button class="knopf zweit" data-a="lauf-skip" aria-label="Übung beenden">Übung beenden ›</button></div>`;
   } else {
-    knoepfe = `<button class="knopf zweit riesig" data-a="lauf-pause">❚❚ Pause</button>
-      <div class="knopf-reihe"><button class="knopf zweit" data-a="lauf-skip">Übung beenden ›</button></div>`;
+    knoepfe = `<button class="knopf zweit riesig" data-a="lauf-pause" aria-label="Pause">❚❚ Pause</button>
+      <div class="knopf-reihe"><button class="knopf zweit" data-a="lauf-skip" aria-label="Übung beenden">Übung beenden ›</button></div>`;
   }
 
   const gewicht = mitGewicht(u) ? `
     <div class="gewicht">
       <span>Gewicht</span>
-      <button class="ikon" data-a="kg" data-d="-2">−</button>
-      <input type="number" inputmode="decimal" value="${esc(L.kg[u.id] ?? '')}" data-f="kg" data-ex="${u.id}" placeholder="–">
+      <button class="ikon" data-a="kg" data-d="-2" aria-label="Leichter">−</button>
+      <input type="number" inputmode="decimal" value="${esc(L.kg[u.id] ?? '')}" data-f="kg" data-ex="${u.id}" placeholder="–" aria-label="Gewicht">
       <span>kg</span>
-      <button class="ikon" data-a="kg" data-d="2">+</button>
+      <button class="ikon" data-a="kg" data-d="2" aria-label="Schwerer">+</button>
     </div>` : '';
 
   return `<div class="lauf phase-${L.phase}">
@@ -428,7 +430,7 @@ function vVerlauf() {
   }
 
   const eintraege = [...D.log].reverse().map((l) => `
-    <button class="zeile knopf-zeile" data-a="log" data-id="${l.id}">
+    <button class="zeile knopf-zeile" data-a="log" data-id="${l.id}" aria-label="${esc(sprechName(l.name))}, ${datumLang(l.datum)}">
       <div class="zeile-text"><b>${esc(l.name)}</b>
         <span>${datumLang(l.datum)}, ${uhrzeit(l.datum)} · ${dauerText(l.dauer)} · ${l.erledigt}/${l.schritte} Sätze${l.gefuehl ? ' · ' + ({ leicht: 'leicht', gut: 'genau richtig', hart: 'hart' }[l.gefuehl]) : ''}</span></div>
       <span class="pfeil">›</span>
@@ -471,18 +473,18 @@ function vLog({ id }) {
 // ============================================================ Ansicht: Übungen
 function vUebungen() {
   const chips = [['alle', 'Alle'], ...Object.entries(GERAETE).map(([k, g]) => [k, g.name])]
-    .map(([k, t]) => `<button class="chip${ui.filter === k ? ' an' : ''}" data-a="filter" data-k="${k}">${esc(t)}</button>`).join('');
+    .map(([k, t]) => `<button class="chip${ui.filter === k ? ' an' : ''}" data-a="filter" data-k="${k}" aria-label="${k === 'alle' ? 'Alle anzeigen' : 'Nur ' + esc(t)}">${esc(t)}</button>`).join('');
   const gruppen = Object.entries(GERAETE).filter(([k]) => ui.filter === 'alle' || ui.filter === k).map(([k, g]) => {
     const liste = D.uebungen.filter((u) => u.geraet === k).sort((a, b) => a.name.localeCompare(b.name, 'de'));
     if (!liste.length) return '';
     return `<h2>${esc(g.name)}</h2><div class="liste">${liste.map((u) => `
-      <button class="zeile knopf-zeile" data-a="ueb" data-id="${u.id}">
+      <button class="zeile knopf-zeile" data-a="ueb" data-id="${u.id}" aria-label="${esc(sprechName(u.name))}">
         <div class="mini">${Body.svg('vorne', u.p, u.s)}${Body.svg('hinten', u.p, u.s)}</div>
         <div class="zeile-text"><b>${esc(u.name)}</b><span>${u.p.map((m) => MUSKELN[m]).join(', ')}</span></div>
         <span class="pfeil">›</span>
       </button>`).join('')}</div>`;
   }).join('');
-  return kopf('Übungen', { rechts: '<button class="knopf klein zweit" data-a="ueb-neu">+ Neu</button>' }) +
+  return kopf('Übungen', { rechts: '<button class="knopf klein zweit" data-a="ueb-neu" aria-label="Neue Übung">+ Neu</button>' }) +
     `<div class="chips">${chips}</div>${gruppen}`;
 }
 
@@ -557,6 +559,24 @@ function vMehr() {
       <label class="schalter-zeile"><div><b>Vorlauf nach Start</b><span>Zeit zum Hinstellen, bevor die Uhr läuft</span></div>
         <select data-f="einst-vorlauf">${[0, 3, 5, 10].map((s) => `<option value="${s}"${e.vorlauf === s ? ' selected' : ''}>${s ? s + ' s' : 'aus'}</option>`).join('')}</select></label>
     </div>
+    <h2>Sprachsteuerung</h2>
+    <div class="karte sprache">
+      <p class="hinweis">Mit Apples <b>Sprachsteuerung</b> bedienst du Kellertraining freihändig – praktisch, wenn du gerade die Kettlebell in der Hand hast.</p>
+      <p><b>Einmalig einschalten:</b><br>Einstellungen → Bedienungshilfen → <b>Sprachsteuerung</b> → einschalten (beim ersten Mal lädt das iPad die deutsche Sprachdatei). Danach erscheint oben ein blaues Mikrofon.</p>
+      <p><b>Im Training sagst du:</b></p>
+      <table class="tabelle befehle"><tbody>
+        <tr><td>„Tippe auf Start“</td><td>Satz / Übung starten</td></tr>
+        <tr><td>„Tippe auf Pause“</td><td>Uhr anhalten</td></tr>
+        <tr><td>„Tippe auf Weiter“</td><td>nach der Pause weiter</td></tr>
+        <tr><td>„Tippe auf Überspringen“</td><td>nächste Übung</td></tr>
+        <tr><td>„Tippe auf Übung beenden“</td><td>laufende Übung vorzeitig abschließen</td></tr>
+        <tr><td>„Tippe auf Zurück“</td><td>vorige Übung</td></tr>
+        <tr><td>„Tippe auf Schwerer“ / „Leichter“</td><td>Gewicht ± 2 kg</td></tr>
+        <tr><td>„Tippe auf Training beenden“</td><td>zur Zusammenfassung</td></tr>
+      </tbody></table>
+      <p><b>Außerhalb des Trainings:</b> „Tippe auf Oberkörper Kraft“, „Tippe auf Training starten“, „Tippe auf Verlauf“ …</p>
+      <p class="hinweis">Klappt ein Name nicht, sag <b>„Nummern einblenden“</b> – dann bekommt jeder Knopf eine Zahl und du sagst z. B. „Tippe auf 3“. Die genauen Befehle deines Geräts findest du unter Sprachsteuerung → Befehle. Tipp: Die Sprachsteuerung hört auch die Ansagen der App mit – meist stört das nicht; sonst hier oben die Sprachansage ausschalten.</p>
+    </div>
     <h2>Daten</h2>
     <div class="karte">
       <p class="hinweis">Alle Daten liegen nur auf diesem Gerät. Mit einer Sicherung kannst du sie aufbewahren oder aufs iPhone bzw. iPad übertragen (z. B. per AirDrop oder über „Dateien“).</p>
@@ -584,7 +604,7 @@ function render() {
   const vollbild = o.v === 'lauf';
   document.body.classList.toggle('vollbild', vollbild);
   $('#tabs').innerHTML = vollbild ? '' : TABS.map((t) =>
-    `<button class="tab${tab === t.id ? ' an' : ''}" data-a="tab" data-k="${t.id}">
+    `<button class="tab${tab === t.id ? ' an' : ''}" data-a="tab" data-k="${t.id}" aria-label="${t.name}">
       <svg viewBox="0 0 24 24">${t.icon}</svg><span>${t.name}</span></button>`).join('');
 }
 

@@ -236,3 +236,9 @@ textarea { resize: vertical; }
   .knopf.riesig { min-height: 68px; font-size: 22px; }
   .gewicht { margin: 0 0 6px; }
 }
+
+/* Sprachsteuerung-Hilfe */
+.sprache p { margin: 0 0 12px; line-height: 1.45; }
+.befehle { margin-bottom: 12px; }
+.befehle td:first-child { font-weight: 600; white-space: nowrap; padding-right: 14px; }
+@media (max-width: 600px) { .befehle td:first-child { white-space: normal; } }
