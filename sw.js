@@ -1,6 +1,6 @@
 /* Offline-Speicher: bei jeder Änderung an der App VERSION erhöhen */
-const VERSION = 'kellertraining-v7';
-const DATEIEN = ['./', 'index.html', 'css/app.css', 'js/data.js', 'js/body.js', 'js/app.js',
+const VERSION = 'kellertraining-v8';
+const DATEIEN = ['./', 'index.html', 'css/app.css', 'js/data.js', 'js/body.js', 'js/bewegung.js', 'js/app.js',
   'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {

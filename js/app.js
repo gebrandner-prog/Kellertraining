@@ -252,8 +252,8 @@ function vLauf() {
       <div class="segs">${segs}</div>
     </div>
     <div class="lauf-haupt">
-      <div class="lauf-figur">
-        ${Body.paar(u.p, u.s)}
+      <div class="lauf-figur${Bewegung.hat(u.id) ? ' mit-bew' : ''}">
+        <div class="fig-reihe">${Bewegung.svg(u.id, u.p, u.s)}${Body.paar(u.p, u.s)}</div>
         <div class="legende"><span><i class="lg-haupt"></i>${u.p.map((m) => MUSKELN[m]).join(', ') || '–'}</span>
           ${u.s.length ? `<span><i class="lg-hilfs"></i>${u.s.map((m) => MUSKELN[m]).join(', ')}</span>` : ''}</div>
       </div>
@@ -524,7 +524,7 @@ function vUebung({ id }) {
   const kurve = mitGewicht(u) ? gewichtsKurve(id) : '';
   return kopf(u.name, { sub: GERAETE[u.geraet]?.name, rechts: `<button class="knopf klein zweit" data-a="ueb-edit" data-id="${u.id}">Bearbeiten</button>` }) +
     `<div class="ueb-detail">
-      <div class="karte">${Body.paar(u.p, u.s)}
+      <div class="karte">${Bewegung.hat(u.id) ? `<div class="bew-box">${Bewegung.svg(u.id, u.p, u.s)}</div>` : ''}${Body.paar(u.p, u.s)}
         <div class="legende"><span><i class="lg-haupt"></i>${u.p.map((m) => MUSKELN[m]).join(', ') || '–'}</span>
         ${u.s.length ? `<span><i class="lg-hilfs"></i>${u.s.map((m) => MUSKELN[m]).join(', ')}</span>` : ''}</div>
       </div>

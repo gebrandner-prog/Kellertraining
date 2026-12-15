@@ -3,7 +3,7 @@
    SEED_VERSION erhöhen, wenn hier neue Standard-Übungen dazukommen –
    dann werden sie bei bestehenden Daten automatisch ergänzt. */
 
-const SEED_VERSION = 1;
+const SEED_VERSION = 2;
 
 const GERAETE = {
   kb:     { name: 'Kettlebell',               gewicht: true  },
@@ -71,6 +71,9 @@ const STANDARD_UEBUNGEN = [
   { id: 'kb_swing', name: 'Swings', geraet: 'kb',
     p: ['gesaess', 'beinbeuger'], s: ['ruecken_unten', 'bauch', 'schultern', 'unterarme'],
     tipps: ['Kraft kommt aus der Hüfte, nicht aus den Armen', 'Oben Hüfte strecken, Gesäß anspannen', 'Bis Brusthöhe schwingen'] },
+  { id: 'kb_press_einarmig', name: 'Einarmiges Drücken', geraet: 'kb',
+    p: ['schultern', 'trizeps'], s: ['bauch', 'seitbauch', 'nacken', 'ruecken_oben'],
+    tipps: ['Kettlebell in der Rack-Position an der Schulter', 'Senkrecht über Kopf drücken, Arm ganz strecken', 'Bauch und Gesäß fest, nicht zur Seite lehnen'] },
   { id: 'kb_lunge', name: 'Goblet-Ausfallschritte', geraet: 'kb',
     p: ['quadrizeps', 'gesaess'], s: ['adduktoren', 'beinbeuger', 'bauch'],
     tipps: ['Großer Schritt nach hinten', 'Hinteres Knie knapp über den Boden', 'Oberkörper aufrecht'] },
