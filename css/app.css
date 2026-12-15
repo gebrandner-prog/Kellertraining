@@ -247,19 +247,11 @@ textarea { resize: vertical; }
 
 /* ---------- Animierte Bewegungsfigur ---------- */
 .bew { display: block; width: 100%; height: auto; }
-.bew .bw-haut { fill: #d9dce2; }
-.bew .bw-m { fill: #e9ebef; stroke: #b9bdc6; stroke-width: .4; }
-.bew .bw-haupt { fill: var(--rot); stroke: #c22a21; }
-.bew .bw-hilfs { fill: var(--rot-hell); stroke: #e07a70; }
-.bew .bw-fern { filter: brightness(.58); }
-.bew .bw-schatten { fill: #000; opacity: .45; }
-.bew .bw-kb-kugel { fill: #4a505b; stroke: #9aa1ad; stroke-width: 1.2; }
-.bew .bw-kb-griff { fill: none; stroke: #8a909b; stroke-width: 2.4; }
 .bew-box { max-width: min(300px, 62vw); margin: 0 auto 14px; padding-bottom: 12px; border-bottom: 1px solid var(--linie); }
 .fig-reihe { display: flex; align-items: center; justify-content: center; gap: 2%; }
-.fig-reihe .body-paar { flex: 1; }
-.mit-bew .fig-reihe .bew { width: 40%; max-width: 280px; flex: none; }
-.mit-bew .fig-reihe .body-paar .body { max-width: 160px; }
+.fig-reihe .body-paar { flex: 1; min-width: 0; }
+.mit-bew .fig-reihe .bew { width: 50%; max-width: 320px; flex: none; }
+.mit-bew .fig-reihe .body-paar .body { max-width: 130px; }
 @media (max-width: 600px) {
   .mit-bew .fig-reihe .body-paar { display: none; }
   .mit-bew .fig-reihe .bew { width: 150px; }
