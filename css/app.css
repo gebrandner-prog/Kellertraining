@@ -247,6 +247,16 @@ textarea { resize: vertical; }
 
 /* ---------- Animierte Bewegungsfigur ---------- */
 .bew { display: block; width: 100%; height: auto; }
+/* Zwei Bilder im Wechsel: Start- und Endstellung */
+.bew-foto { position: relative; aspect-ratio: 830 / 1100; overflow: hidden; border-radius: 14px; background: linear-gradient(#141415, #161617 74%, #1d1d1f 82%, #121213); }
+.bew-foto img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bf-ende { position: absolute; inset: 0; animation: bf-ende 4s infinite; }
+.bf-ende img { transform-origin: 0 0;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(transparent, #000 14%, #000 88%, transparent); -webkit-mask-composite: source-in;
+  mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(transparent, #000 14%, #000 88%, transparent); mask-composite: intersect; }
+.bf-start { animation: bf-start 4s infinite; }
+@keyframes bf-start { 0%, 40% { opacity: 1; } 45%, 90% { opacity: 0; } 95%, 100% { opacity: 1; } }
+@keyframes bf-ende { 0%, 40% { opacity: 0; } 45%, 90% { opacity: 1; } 95%, 100% { opacity: 0; } }
 .bew-box { max-width: min(300px, 62vw); margin: 0 auto 14px; padding-bottom: 12px; border-bottom: 1px solid var(--linie); }
 .fig-reihe { display: flex; align-items: center; justify-content: center; gap: 2%; }
 .fig-reihe .body-paar { flex: 1; min-width: 0; }

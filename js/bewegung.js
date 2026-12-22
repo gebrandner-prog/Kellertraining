@@ -299,9 +299,22 @@ const Bewegung = (() => {
     return out;
   }
 
+  // Übungen mit zwei Bildern (Start/Ende) statt gezeichneter Figur.
+  // aus = Ausgleich fürs zweite Bild, damit Größe und Füße zum ersten passen.
+  const BILDER = {
+    kb_goblet_squat: { a: 'bilder/kb_goblet_squat_1.jpg', z: 'bilder/kb_goblet_squat_2.jpg', aus: 'translate(3.9%,16.4%) scale(.87)' },
+  };
+  function bilder(id) {
+    const b = BILDER[id];
+    // Takt an die Uhr koppeln, damit neues Zeichnen der Seite den Ablauf nicht zurücksetzt
+    const takt = `animation-delay:-${Math.round(performance.now() % 4000)}ms`;
+    return `<div class="bew bew-foto" role="img" aria-label="Bewegungsablauf"><div class="bf-ende" style="${takt}"><img src="${b.z}" alt="" style="transform:${b.aus}"></div><img class="bf-start" src="${b.a}" alt="" style="${takt}"></div>`;
+  }
+
   let zaehler = 0;
-  const hat = (id) => !!BEWEGUNGEN[id];
+  const hat = (id) => !!(BILDER[id] || BEWEGUNGEN[id]);
   function svg(id, p = [], s = []) {
+    if (BILDER[id]) return bilder(id);
     const b = BEWEGUNGEN[id];
     if (!b) return '';
     const P = 'bw' + (++zaehler) + '_';
