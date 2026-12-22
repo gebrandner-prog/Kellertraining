@@ -299,16 +299,28 @@ const Bewegung = (() => {
     return out;
   }
 
-  // Übungen mit zwei Bildern (Start/Ende) statt gezeichneter Figur.
-  // aus = Ausgleich fürs zweite Bild, damit Größe und Füße zum ersten passen.
+  // Übungen mit Fotos statt gezeichneter Figur: Bilder laufen der Reihe nach durch.
+  // Je Bild: Dateiname in bilder/, optional CSS-transform (Ausgleich oder Spiegelung).
+  const paar = (id) => ({ bilder: [[id + '_1'], [id + '_2']] });
+  const SPIEGEL = 'scaleX(-1)';
   const BILDER = {
-    kb_goblet_squat: { a: 'bilder/kb_goblet_squat_1.jpg', z: 'bilder/kb_goblet_squat_2.jpg', aus: 'translate(3.9%,16.4%) scale(.87)' },
+    kb_goblet_squat: { bilder: [['kb_goblet_squat_1'], ['kb_goblet_squat_2', 'translate(3.9%,16.4%) scale(.87)', 'weich']], format: '830 / 1100' },
+    // Kreis um den Kopf: vorne, Seite, hinten, andere Seite (Figur schaut uns an)
+    kb_halo_r: { bilder: [['kb_halo_1'], ['kb_halo_2', SPIEGEL], ['kb_halo_3'], ['kb_halo_2']], format: '673 / 900' },
+    kb_halo_l: { bilder: [['kb_halo_1'], ['kb_halo_2'], ['kb_halo_3'], ['kb_halo_2', SPIEGEL]], format: '673 / 900' },
   };
+  ['kb_pullover', 'kb_russian_twist'].forEach((id) => { BILDER[id] = { ...paar(id), format: '673 / 900' }; });
+  ['kb_row', 'kb_deadlift', 'kb_goblet_clean', 'kb_clean_press', 'kb_horizontal_press', 'kb_curl', 'kb_swing', 'kb_press_einarmig', 'kb_lunge']
+    .forEach((id) => { BILDER[id] = { ...paar(id), format: '749 / 900' }; });
+
   function bilder(id) {
-    const b = BILDER[id];
+    const { bilder: liste, format } = BILDER[id];
     // Takt an die Uhr koppeln, damit neues Zeichnen der Seite den Ablauf nicht zurücksetzt
     const takt = `animation-delay:-${Math.round(performance.now() % 4000)}ms`;
-    return `<div class="bew bew-foto" role="img" aria-label="Bewegungsablauf"><div class="bf-ende" style="${takt}"><img src="${b.z}" alt="" style="transform:${b.aus}"></div><img class="bf-start" src="${b.a}" alt="" style="${takt}"></div>`;
+    // Letztes Bild liegt unten und ist immer da, die anderen werden darüber ein- und ausgeblendet
+    const n = liste.length;
+    return `<div class="bew bew-foto" style="aspect-ratio:${format}" role="img" aria-label="Bewegungsablauf">${liste.map(([datei, form, art], i) =>
+      `<div class="bf${i < n - 1 ? ` bf-${n}-${i + 1}` : ''}" style="${takt}"><img src="bilder/${datei}.jpg" alt=""${art ? ` class="${art}"` : ''}${form ? ` style="transform:${form}"` : ''}></div>`).reverse().join('')}</div>`;
   }
 
   let zaehler = 0;
