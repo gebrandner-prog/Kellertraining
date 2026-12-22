@@ -1,5 +1,5 @@
 /* Offline-Speicher: bei jeder Änderung an der App VERSION erhöhen */
-const VERSION = 'kellertraining-v13';
+const VERSION = 'kellertraining-v14';
 const DATEIEN = ['./', 'index.html', 'css/app.css', 'js/data.js', 'js/body.js', 'js/bewegung.js', 'js/app.js',
   'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 // Übungsvideos (je .mp4 + Startbild .jpg) und Standbilder
@@ -12,7 +12,7 @@ const FILME = ['bilder/dead_hang.jpg', 'bilder/plank.jpg', ...VIDEOS.flatMap((id
 self.addEventListener('install', (e) => {
   // Fehlt einmal ein Film (schlechtes Netz), soll die App trotzdem aktualisiert werden – er wird dann beim Ansehen geholt
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(DATEIEN)
-    .then(() => Promise.all(FILME.map((f) => c.add(f).catch(() => {}))))).then(() => self.skipWaiting()));
+    .then(() => Promise.all(FILME.map((f) => c.add(new Request(f, { cache: 'no-cache' })).catch(() => {}))))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n !== VERSION).map((n) => caches.delete(n))))
