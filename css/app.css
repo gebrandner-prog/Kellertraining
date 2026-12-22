@@ -247,20 +247,8 @@ textarea { resize: vertical; }
 
 /* ---------- Animierte Bewegungsfigur ---------- */
 .bew { display: block; width: 100%; height: auto; }
-/* Fotos im Wechsel: Start- und Endstellung (Halo: vier Phasen) */
-.bew-foto { position: relative; overflow: hidden; border-radius: 14px; background: linear-gradient(#141415, #161617 74%, #1d1d1f 82%, #121213); }
-.bf, .bew-foto img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.bew-foto .weich { transform-origin: 0 0;
-  -webkit-mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(transparent, #000 14%, #000 88%, transparent); -webkit-mask-composite: source-in;
-  mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(transparent, #000 14%, #000 88%, transparent); mask-composite: intersect; }
-.bf-2-1 { animation: bf-2-1 4s infinite; }
-.bf-4-1 { animation: bf-4-1 4s infinite; }
-.bf-4-2 { animation: bf-4-2 4s infinite; }
-.bf-4-3 { animation: bf-4-3 4s infinite; }
-@keyframes bf-2-1 { 0%, 42% { opacity: 1; } 47%, 92% { opacity: 0; } 97%, 100% { opacity: 1; } }
-@keyframes bf-4-1 { 0%, 21% { opacity: 1; } 25%, 96% { opacity: 0; } 100% { opacity: 1; } }
-@keyframes bf-4-2 { 0%, 46% { opacity: 1; } 50%, 99.9% { opacity: 0; } 100% { opacity: 1; } }
-@keyframes bf-4-3 { 0%, 71% { opacity: 1; } 75%, 99.9% { opacity: 0; } 100% { opacity: 1; } }
+/* Video der Übung (Endlosschleife), bei Halteübungen ein Standbild */
+.bew-foto { aspect-ratio: 478 / 622; object-fit: cover; border-radius: 14px; background: #141416; }
 .bew-box { max-width: min(300px, 62vw); margin: 0 auto 14px; padding-bottom: 12px; border-bottom: 1px solid var(--linie); }
 .fig-reihe { display: flex; align-items: center; justify-content: center; gap: 2%; }
 .fig-reihe .body-paar { flex: 1; min-width: 0; }

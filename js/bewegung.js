@@ -299,34 +299,27 @@ const Bewegung = (() => {
     return out;
   }
 
-  // Übungen mit Fotos statt gezeichneter Figur: Bilder laufen der Reihe nach durch.
-  // Je Bild: Dateiname in bilder/, optional CSS-transform (Ausgleich oder Spiegelung).
-  const paar = (id) => ({ bilder: [[id + '_1'], [id + '_2']] });
-  const SPIEGEL = 'scaleX(-1)';
-  const BILDER = {
-    kb_goblet_squat: { bilder: [['kb_goblet_squat_1'], ['kb_goblet_squat_2', 'translate(3.9%,16.4%) scale(.87)', 'weich']], format: '830 / 1100' },
-    // Kreis um den Kopf: vorne, Seite, hinten, andere Seite (Figur schaut uns an)
-    kb_halo_r: { bilder: [['kb_halo_1'], ['kb_halo_2', SPIEGEL], ['kb_halo_3'], ['kb_halo_2']], format: '673 / 900' },
-    kb_halo_l: { bilder: [['kb_halo_1'], ['kb_halo_2'], ['kb_halo_3'], ['kb_halo_2', SPIEGEL]], format: '673 / 900' },
-  };
-  ['kb_pullover', 'kb_russian_twist'].forEach((id) => { BILDER[id] = { ...paar(id), format: '673 / 900' }; });
-  ['kb_row', 'kb_deadlift', 'kb_goblet_clean', 'kb_clean_press', 'kb_horizontal_press', 'kb_curl', 'kb_swing', 'kb_press_einarmig', 'kb_lunge']
-    .forEach((id) => { BILDER[id] = { ...paar(id), format: '749 / 900' }; });
+  // Übungen mit Video statt gezeichneter Figur: bilder/<id>.mp4 (Endlosschleife) + bilder/<id>.jpg (Startbild).
+  const VIDEOS = ['kb_row', 'kb_deadlift', 'kb_goblet_clean', 'kb_goblet_squat', 'kb_clean_press', 'kb_horizontal_press', 'kb_curl',
+    'kb_pullover', 'kb_halo_r', 'kb_halo_l', 'kb_swing', 'kb_press_einarmig', 'kb_lunge', 'kb_russian_twist',
+    'kh_incline_press', 'kh_fly', 'kh_row', 'kh_shoulder_press', 'kh_lateral', 'kh_curl', 'kh_triceps', 'lh_bench',
+    'pullup', 'chinup', 'hanging_knee', 'dips', 'dip_knee', 'rudern', 'ergometer', 'pushup', 'calf_raise'];
+  // Halteübungen: Standbild genügt
+  const STANDBILDER = ['dead_hang', 'plank'];
 
-  function bilder(id) {
-    const { bilder: liste, format } = BILDER[id];
-    // Takt an die Uhr koppeln, damit neues Zeichnen der Seite den Ablauf nicht zurücksetzt
-    const takt = `animation-delay:-${Math.round(performance.now() % 4000)}ms`;
-    // Letztes Bild liegt unten und ist immer da, die anderen werden darüber ein- und ausgeblendet
-    const n = liste.length;
-    return `<div class="bew bew-foto" style="aspect-ratio:${format}" role="img" aria-label="Bewegungsablauf">${liste.map(([datei, form, art], i) =>
-      `<div class="bf${i < n - 1 ? ` bf-${n}-${i + 1}` : ''}" style="${takt}"><img src="bilder/${datei}.jpg" alt=""${art ? ` class="${art}"` : ''}${form ? ` style="transform:${form}"` : ''}></div>`).reverse().join('')}</div>`;
+  function film(id) {
+    if (STANDBILDER.includes(id)) return `<img class="bew bew-foto" src="bilder/${id}.jpg" alt="Übungshaltung">`;
+    return `<video class="bew bew-foto" src="bilder/${id}.mp4" poster="bilder/${id}.jpg" autoplay muted loop playsinline disablepictureinpicture disableremoteplayback preload="auto" role="img" aria-label="Bewegungsablauf"></video>`;
   }
+  // iPad/iPhone halten Videos im Hintergrund oder Stromsparmodus an → bei Rückkehr bzw. Antippen weiterlaufen lassen
+  const weiter = () => document.querySelectorAll('video.bew').forEach((v) => { if (v.paused) v.play().catch(() => {}); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) weiter(); });
+  document.addEventListener('click', () => setTimeout(weiter, 0));
 
   let zaehler = 0;
-  const hat = (id) => !!(BILDER[id] || BEWEGUNGEN[id]);
+  const hat = (id) => VIDEOS.includes(id) || STANDBILDER.includes(id) || !!BEWEGUNGEN[id];
   function svg(id, p = [], s = []) {
-    if (BILDER[id]) return bilder(id);
+    if (VIDEOS.includes(id) || STANDBILDER.includes(id)) return film(id);
     const b = BEWEGUNGEN[id];
     if (!b) return '';
     const P = 'bw' + (++zaehler) + '_';
