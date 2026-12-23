@@ -25,6 +25,20 @@ function ladeDaten() {
     d.programme.forEach((p) => p.items.forEach((it) => { if (Number(it.saetze) === 1) delete it.saetze; }));
     d.mig2 = 1;
   }
+  if (!d.mig3) {  // Goblet Clean: Bizeps ist Hauptmuskel, Halo: neuer Hinweis – nur wo noch der alte Standard steht
+    const neu = (id, feld, alt) => {
+      const u = d.uebungen.find((x) => x.id === id), s = STANDARD_UEBUNGEN.find((x) => x.id === id);
+      if (u && s && JSON.stringify(u[feld]) === JSON.stringify(alt)) u[feld] = kopie(s[feld]);
+    };
+    const clean = d.uebungen.find((x) => x.id === 'kb_goblet_clean');
+    if (clean && [...(clean.p || [])].sort().join() === 'gesaess,quadrizeps'
+      && [...(clean.s || [])].sort().join() === 'bauch,bizeps,schultern,unterarme') {
+      const s = STANDARD_UEBUNGEN.find((x) => x.id === 'kb_goblet_clean');
+      clean.p = kopie(s.p); clean.s = kopie(s.s);
+    }
+    ['kb_halo_r', 'kb_halo_l'].forEach((id) => neu(id, 'tipps', ['Kettlebell eng um den Kopf kreisen', 'Oberkörper bleibt ruhig', 'Bauch fest']));
+    d.mig3 = 1;
+  }
   return d;
 }
 function ergaenzeStandards(d) {
