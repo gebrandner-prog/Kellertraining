@@ -317,9 +317,10 @@ const Bewegung = (() => {
   document.addEventListener('click', () => setTimeout(weiter, 0));
 
   let zaehler = 0;
-  const hat = (id) => VIDEOS.includes(id) || STANDBILDER.includes(id) || !!BEWEGUNGEN[id];
+  const hat = (id) => VIDEOS.includes(id) || STANDBILDER.includes(id) || !!BEWEGUNGEN[id] || Yoga.hat(id);
   function svg(id, p = [], s = []) {
     if (VIDEOS.includes(id) || STANDBILDER.includes(id)) return film(id);
+    if (Yoga.hat(id)) return Yoga.svg(id, p, s);
     const b = BEWEGUNGEN[id];
     if (!b) return '';
     const P = 'bw' + (++zaehler) + '_';
@@ -338,5 +339,5 @@ const Bewegung = (() => {
   }
   requestAnimationFrame(tick);
 
-  return { hat, svg, _zeichne: zeichne, _pose: pose, _B: BEWEGUNGEN };
+  return { hat, svg, _teile: { teil, FORM, defs }, _zeichne: zeichne, _pose: pose, _B: BEWEGUNGEN };
 })();

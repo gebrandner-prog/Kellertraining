@@ -1,6 +1,6 @@
 /* Offline-Speicher: bei jeder Änderung an der App VERSION erhöhen */
-const VERSION = 'kellertraining-v16';
-const DATEIEN = ['./', 'index.html', 'css/app.css', 'js/data.js', 'js/body.js', 'js/bewegung.js', 'js/app.js',
+const VERSION = 'kellertraining-v17';
+const DATEIEN = ['./', 'index.html', 'css/app.css', 'js/data.js', 'js/body.js', 'js/yoga.js', 'js/bewegung.js', 'js/app.js',
   'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 // Übungsvideos (je .mp4 + Startbild .jpg) und Standbilder
 const VIDEOS = ['kb_row', 'kb_deadlift', 'kb_goblet_clean', 'kb_goblet_squat', 'kb_clean_press', 'kb_horizontal_press', 'kb_curl',

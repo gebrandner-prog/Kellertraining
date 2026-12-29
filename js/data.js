@@ -1,9 +1,10 @@
 /* Kellertraining – Stammdaten: Geräte, Muskelgruppen, Übungen, Startprogramme.
    Neue Übungen/Programme können auch direkt in der App angelegt werden.
    SEED_VERSION erhöhen, wenn hier neue Standard-Übungen dazukommen –
-   dann werden sie bei bestehenden Daten automatisch ergänzt. */
+   dann werden sie bei bestehenden Daten automatisch ergänzt.
+   Neue Einträge bekommen seit: <SEED_VERSION>, damit nur sie dazukommen (Gelöschtes bleibt gelöscht). */
 
-const SEED_VERSION = 2;
+const SEED_VERSION = 3;
 
 const GERAETE = {
   kb:     { name: 'Kettlebell',               gewicht: true  },
@@ -14,6 +15,16 @@ const GERAETE = {
   rudern: { name: 'Rudergerät',               gewicht: false },
   ergo:   { name: 'Ergometer',                gewicht: false },
   kg:     { name: 'Körpergewicht',            gewicht: false },
+  yoga:   { name: 'Yoga',                     gewicht: false },
+};
+
+// Sanskrit-Namen der Yoga-Haltungen (nur Anzeige)
+const SANSKRIT = {
+  yoga_sonnengebet: 'Surya Namaskar', yoga_kopfstand: 'Sirshasana', yoga_schulterstand: 'Sarvangasana', yoga_pflug: 'Halasana',
+  yoga_fisch: 'Matsyasana', yoga_vorwaertsbeuge: 'Paschimottanasana', yoga_kobra: 'Bhujangasana',
+  yoga_halbe_heuschrecke: 'Ardha Salabhasana', yoga_heuschrecke: 'Salabhasana', yoga_bogen: 'Dhanurasana',
+  yoga_drehsitz: 'Ardha Matsyendrasana', yoga_kraehe: 'Kakasana', yoga_pfau: 'Mayurasana', yoga_hand_fuss: 'Pada Hasthasana',
+  yoga_dreieck: 'Trikonasana', yoga_totenstellung: 'Savasana',
 };
 
 const MUSKELN = {
@@ -71,7 +82,7 @@ const STANDARD_UEBUNGEN = [
   { id: 'kb_swing', name: 'Swings', geraet: 'kb',
     p: ['gesaess', 'beinbeuger'], s: ['ruecken_unten', 'bauch', 'schultern', 'unterarme'],
     tipps: ['Kraft kommt aus der Hüfte, nicht aus den Armen', 'Oben Hüfte strecken, Gesäß anspannen', 'Bis Brusthöhe schwingen'] },
-  { id: 'kb_press_einarmig', name: 'Einarmiges Drücken', geraet: 'kb',
+  { id: 'kb_press_einarmig', name: 'Einarmiges Drücken', geraet: 'kb', seit: 2,
     p: ['schultern', 'trizeps'], s: ['bauch', 'seitbauch', 'nacken', 'ruecken_oben'],
     tipps: ['Kettlebell in der Rack-Position an der Schulter', 'Senkrecht über Kopf drücken, Arm ganz strecken', 'Bauch und Gesäß fest, nicht zur Seite lehnen'] },
   { id: 'kb_lunge', name: 'Goblet-Ausfallschritte', geraet: 'kb',
@@ -149,6 +160,56 @@ const STANDARD_UEBUNGEN = [
   { id: 'calf_raise', name: 'Wadenheben', geraet: 'kg',
     p: ['waden'], s: [],
     tipps: ['Auf eine Stufe oder Hantelscheibe stellen', 'Ganz hoch auf die Zehen', 'Langsam absenken'] },
+
+  // ---------- Yoga ----------
+  { id: 'yoga_sonnengebet', name: 'Sonnengebet', geraet: 'yoga', seit: 3,
+    p: ['schultern', 'beinbeuger', 'ruecken_unten'], s: ['bauch', 'brust', 'trizeps', 'quadrizeps', 'waden'],
+    tipps: ['Fließend von Schritt zu Schritt, der Atem gibt das Tempo vor', 'Pro Durchgang die Beinseite wechseln', 'Zum Aufwärmen vor den übrigen Haltungen'] },
+  { id: 'yoga_kopfstand', name: 'Kopfstand', geraet: 'yoga', seit: 3,
+    p: ['schultern', 'bauch'], s: ['nacken', 'ruecken_oben', 'trizeps', 'unterarme'],
+    tipps: ['Unterarme tragen das Gewicht, der Kopf berührt den Boden nur leicht', 'Zuerst die Knie anziehen, dann langsam strecken', 'Anfangs an der Wand üben; nicht bei Bluthochdruck, Nacken- oder Augenproblemen'] },
+  { id: 'yoga_schulterstand', name: 'Schulterstand', geraet: 'yoga', seit: 3,
+    p: ['bauch', 'schultern'], s: ['ruecken_oben', 'ruecken_unten', 'gesaess', 'trizeps'],
+    tipps: ['Hände stützen den Rücken, Gewicht auf Schultern und Oberarmen', 'Kopf gerade halten und nie zur Seite drehen', 'Wirbel für Wirbel abrollen; nicht bei Nackenproblemen oder Bluthochdruck'] },
+  { id: 'yoga_pflug', name: 'Pflug', geraet: 'yoga', seit: 3,
+    p: ['ruecken_unten', 'beinbeuger'], s: ['ruecken_oben', 'nacken', 'waden'],
+    tipps: ['Aus dem Schulterstand die Beine langsam hinter den Kopf senken', 'Beine gestreckt; Zehen müssen den Boden nicht berühren', 'Kopf ruhig halten, bei Druck im Nacken sofort lösen'] },
+  { id: 'yoga_fisch', name: 'Fisch', geraet: 'yoga', seit: 3,
+    p: ['ruecken_oben', 'brust'], s: ['nacken', 'ruecken_unten', 'bauch'],
+    tipps: ['Auf die Ellbogen stützen und den Brustkorb hoch wölben', 'Der Scheitel liegt nur leicht auf', 'Guter Ausgleich nach Schulterstand und Pflug'] },
+  { id: 'yoga_vorwaertsbeuge', name: 'Vorwärtsbeuge im Sitzen', geraet: 'yoga', seit: 3,
+    p: ['beinbeuger', 'ruecken_unten'], s: ['waden', 'gesaess', 'latissimus'],
+    tipps: ['Aus der Hüfte nach vorne, Rücken lang lassen', 'Nur so weit, wie es ohne Reißen geht', 'Bei jedem Ausatmen etwas tiefer sinken'] },
+  { id: 'yoga_kobra', name: 'Kobra', geraet: 'yoga', seit: 3,
+    p: ['ruecken_unten'], s: ['ruecken_oben', 'gesaess', 'bauch', 'trizeps'],
+    tipps: ['Der Rücken hebt, die Arme helfen nur mit', 'Hüfte bleibt am Boden', 'Schultern weg von den Ohren'] },
+  { id: 'yoga_halbe_heuschrecke', name: 'Halbe Heuschrecke', geraet: 'yoga', seit: 3,
+    p: ['gesaess', 'ruecken_unten'], s: ['beinbeuger'],
+    tipps: ['Ein Bein gestreckt heben, Kinn am Boden', 'Das andere Bein bleibt entspannt', 'Nach halber Zeit Bein wechseln'] },
+  { id: 'yoga_heuschrecke', name: 'Heuschrecke', geraet: 'yoga', seit: 3,
+    p: ['ruecken_unten', 'gesaess'], s: ['beinbeuger', 'schultern'],
+    tipps: ['Arme unter dem Körper, Kinn am Boden', 'Beide Beine gemeinsam gestreckt heben', 'Kurz halten, weiteratmen, langsam senken'] },
+  { id: 'yoga_bogen', name: 'Bogen', geraet: 'yoga', seit: 3,
+    p: ['ruecken_unten', 'gesaess'], s: ['brust', 'schultern', 'quadrizeps', 'beinbeuger'],
+    tipps: ['Fußknöchel fassen, Arme gestreckt', 'Die Beine ziehen nach hinten und heben so die Brust', 'Nicht bei akuten Rückenschmerzen'] },
+  { id: 'yoga_drehsitz', name: 'Drehsitz', geraet: 'yoga', seit: 3,
+    p: ['seitbauch'], s: ['ruecken_unten', 'ruecken_oben', 'gesaess'],
+    tipps: ['Aufrecht sitzen, beide Sitzknochen am Boden', 'Beim Ausatmen weiter drehen, der Kopf folgt zuletzt', 'Nach halber Zeit Seite wechseln'] },
+  { id: 'yoga_kraehe', name: 'Krähe', geraet: 'yoga', seit: 3,
+    p: ['schultern', 'unterarme', 'bauch'], s: ['trizeps', 'brust'],
+    tipps: ['Knie auf die Oberarme legen, Finger weit spreizen', 'Gewicht langsam nach vorne, dann erst die Füße lösen', 'Blick nach vorne, Kissen vor den Kopf legen'] },
+  { id: 'yoga_pfau', name: 'Pfau', geraet: 'yoga', seit: 3,
+    p: ['unterarme', 'bauch', 'ruecken_unten'], s: ['schultern', 'gesaess', 'bizeps'],
+    tipps: ['Finger zeigen zu den Füßen, Ellbogen eng unter dem Bauch', 'Körper gestreckt nach vorne in die Waage bringen', 'Sehr anspruchsvoll, vorher Handgelenke aufwärmen'] },
+  { id: 'yoga_hand_fuss', name: 'Hand-Fuß-Stellung', geraet: 'yoga', seit: 3,
+    p: ['beinbeuger'], s: ['ruecken_unten', 'waden', 'gesaess'],
+    tipps: ['Im Stand aus der Hüfte nach vorne beugen', 'Kopf und Nacken locker hängen lassen', 'Knie leicht beugen, wenn es zu stark zieht'] },
+  { id: 'yoga_dreieck', name: 'Dreieck', geraet: 'yoga', seit: 3,
+    p: ['seitbauch', 'adduktoren'], s: ['beinbeuger', 'gesaess', 'schultern'],
+    tipps: ['Beine weit gegrätscht und gestreckt', 'Zur Seite neigen, nicht nach vorne kippen', 'Nach halber Zeit Seite wechseln'] },
+  { id: 'yoga_totenstellung', name: 'Totenstellung (Entspannung)', geraet: 'yoga', seit: 3,
+    p: [], s: [],
+    tipps: ['Auf den Rücken legen, Beine und Arme leicht geöffnet', 'Handflächen nach oben, Augen zu', 'Ruhig in den Bauch atmen und alles loslassen'] },
 ];
 
 const STANDARD_PROGRAMME = [
@@ -193,5 +254,24 @@ const STANDARD_PROGRAMME = [
       { ex: 'hanging_knee',     sek: 40,  wdh: '10 ×' },
       { ex: 'kb_russian_twist', sek: 40,  wdh: '20 ×' },
       { ex: 'plank',            sek: 45,  wdh: 'halten' },
+    ] },
+  { id: 'prog_yoga', name: 'Yoga-Grundreihe', runden: 1, seit: 3,
+    items: [
+      { ex: 'yoga_sonnengebet',       sek: 300, wdh: '' },
+      { ex: 'yoga_kopfstand',         sek: 60,  wdh: '' },
+      { ex: 'yoga_schulterstand',     sek: 90,  wdh: '' },
+      { ex: 'yoga_pflug',             sek: 60,  wdh: '' },
+      { ex: 'yoga_fisch',             sek: 45,  wdh: '' },
+      { ex: 'yoga_vorwaertsbeuge',    sek: 90,  wdh: '' },
+      { ex: 'yoga_kobra',             sek: 30,  wdh: '' },
+      { ex: 'yoga_halbe_heuschrecke', sek: 40,  wdh: '' },
+      { ex: 'yoga_heuschrecke',       sek: 20,  wdh: '' },
+      { ex: 'yoga_bogen',             sek: 30,  wdh: '' },
+      { ex: 'yoga_drehsitz',          sek: 90,  wdh: '' },
+      { ex: 'yoga_kraehe',            sek: 30,  wdh: '' },
+      { ex: 'yoga_pfau',              sek: 20,  wdh: '' },
+      { ex: 'yoga_hand_fuss',         sek: 60,  wdh: '' },
+      { ex: 'yoga_dreieck',           sek: 90,  wdh: '' },
+      { ex: 'yoga_totenstellung',     sek: 300, wdh: '' },
     ] },
 ];

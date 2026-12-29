@@ -162,5 +162,8 @@ const Body = (() => {
     return `<div class="body-paar">${svg('vorne', haupt, hilfs, opt)}${svg('hinten', haupt, hilfs, opt)}</div>`;
   }
 
-  return { svg, paar };
+  // Oberkörper von vorne für die Yoga-Figur
+  const _vorne = { hals: BASIS_HALB[0], rumpf: BASIS_HALB[1], muskeln: MUSKEL_FORMEN.vorne, fasern: FASERN.vorne.slice(0, 4), spiegel };
+
+  return { svg, paar, _vorne };
 })();

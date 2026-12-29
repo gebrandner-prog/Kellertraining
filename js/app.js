@@ -17,7 +17,7 @@ function ladeDaten() {
     d = { uebungen: kopie(STANDARD_UEBUNGEN), programme: kopie(STANDARD_PROGRAMME), log: [],
           einst: { toene: true, stimme: true, vorlauf: 3 }, seed: SEED_VERSION };
   } else if ((d.seed || 0) < SEED_VERSION) {
-    ergaenzeStandards(d);
+    ergaenzeStandards(d, d.seed || 1);
     d.seed = SEED_VERSION;
   }
   d.einst = Object.assign({ toene: true, stimme: true, vorlauf: 3 }, d.einst || {});
@@ -41,10 +41,12 @@ function ladeDaten() {
   }
   return d;
 }
-function ergaenzeStandards(d) {
+// ab = nur Einträge ergänzen, die neuer sind als dieser Stand (sonst kämen gelöschte Übungen wieder)
+function ergaenzeStandards(d, ab = 0) {
   let n = 0;
-  STANDARD_UEBUNGEN.forEach((u) => { if (!d.uebungen.some((x) => x.id === u.id)) { d.uebungen.push(kopie(u)); n++; } });
-  STANDARD_PROGRAMME.forEach((p) => { if (!d.programme.some((x) => x.id === p.id)) { d.programme.push(kopie(p)); n++; } });
+  const neu = (x) => (x.seit || 1) > ab;
+  STANDARD_UEBUNGEN.filter(neu).forEach((u) => { if (!d.uebungen.some((x) => x.id === u.id)) { d.uebungen.push(kopie(u)); n++; } });
+  STANDARD_PROGRAMME.filter(neu).forEach((p) => { if (!d.programme.some((x) => x.id === p.id)) { d.programme.push(kopie(p)); n++; } });
   return n;
 }
 let D = ladeDaten();
@@ -506,7 +508,7 @@ function vUebungen() {
     return `<h2>${esc(g.name)}</h2><div class="liste">${liste.map((u) => `
       <button class="zeile knopf-zeile" data-a="ueb" data-id="${u.id}" aria-label="${esc(sprechName(u.name))}">
         <div class="mini">${Body.svg('vorne', u.p, u.s)}${Body.svg('hinten', u.p, u.s)}</div>
-        <div class="zeile-text"><b>${esc(u.name)}</b><span>${u.p.map((m) => MUSKELN[m]).join(', ')}</span></div>
+        <div class="zeile-text"><b>${esc(u.name)}</b><span>${[SANSKRIT[u.id], u.p.map((m) => MUSKELN[m]).join(', ')].filter(Boolean).join(' · ')}</span></div>
         <span class="pfeil">›</span>
       </button>`).join('')}</div>`;
   }).join('');
@@ -536,7 +538,7 @@ function vUebung({ id }) {
   const u = ueb(id);
   const inProg = D.programme.filter((p) => p.items.some((it) => it.ex === id)).map((p) => p.name);
   const kurve = mitGewicht(u) ? gewichtsKurve(id) : '';
-  return kopf(u.name, { sub: GERAETE[u.geraet]?.name, rechts: `<button class="knopf klein zweit" data-a="ueb-edit" data-id="${u.id}">Bearbeiten</button>` }) +
+  return kopf(u.name, { sub: [GERAETE[u.geraet]?.name, SANSKRIT[u.id]].filter(Boolean).join(' · '), rechts: `<button class="knopf klein zweit" data-a="ueb-edit" data-id="${u.id}">Bearbeiten</button>` }) +
     `<div class="ueb-detail">
       <div class="karte">${Bewegung.hat(u.id) ? `<div class="bew-box">${Bewegung.svg(u.id, u.p, u.s)}</div>` : ''}${Body.paar(u.p, u.s)}
         <div class="legende"><span><i class="lg-haupt"></i>${u.p.map((m) => MUSKELN[m]).join(', ') || '–'}</span>
@@ -562,7 +564,7 @@ function vUebEdit() {
       </div>
       <div class="karte formular">
         <label class="feld">Name<input type="text" value="${esc(d.name)}" data-f="name" placeholder="z. B. Turkish Get-up"></label>
-        <label class="feld">Gerät<select data-f="geraet">${Object.entries(GERAETE).map(([k, g]) => `<option value="${k}"${d.geraet === k ? ' selected' : ''}>${esc(g.name)}</option>`).join('')}</select></label>
+        <label class="feld">Gerät / Rubrik<select data-f="geraet">${Object.entries(GERAETE).map(([k, g]) => `<option value="${k}"${d.geraet === k ? ' selected' : ''}>${esc(g.name)}</option>`).join('')}</select></label>
         <label class="feld">Ausführung (ein Hinweis pro Zeile)<textarea rows="4" data-f="tipps">${esc((d.tipps || []).join('\n'))}</textarea></label>
         <div class="feld">Standard fürs Training
           <p class="hinweis">Gilt in allen Programmen, in denen du bei dieser Übung nichts anderes einträgst.</p>
