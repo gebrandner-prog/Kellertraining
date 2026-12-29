@@ -320,7 +320,7 @@ const Bewegung = (() => {
   const hat = (id) => VIDEOS.includes(id) || STANDBILDER.includes(id) || !!BEWEGUNGEN[id] || Yoga.hat(id);
   function svg(id, p = [], s = []) {
     if (VIDEOS.includes(id) || STANDBILDER.includes(id)) return film(id);
-    if (Yoga.hat(id)) return Yoga.svg(id, p, s);
+    if (Yoga.hat(id)) return Yoga.html(id);
     const b = BEWEGUNGEN[id];
     if (!b) return '';
     const P = 'bw' + (++zaehler) + '_';

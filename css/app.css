@@ -249,10 +249,14 @@ textarea { resize: vertical; }
 .bew { display: block; width: 100%; height: auto; }
 /* Video der Übung (Endlosschleife), bei Halteübungen ein Standbild */
 .bew-foto { aspect-ratio: 478 / 622; object-fit: cover; border-radius: 14px; background: #141416; }
-/* Yoga: gezeichnete Haltung auf demselben dunklen Grund wie die Videos */
-.bew-yoga { border-radius: 14px; background: radial-gradient(circle at 50% 42%, #24262c, #141416 75%); }
-.yoga-text { font: 700 11px system-ui, sans-serif; fill: #f2f3f5; }
-.yoga-atem { font: 600 10px system-ui, sans-serif; fill: #ff8d84; }
+/* Yoga: Bild im eigenen Seitenverhältnis (liegende Haltungen quer, stehende hoch) */
+.bew-yoga { border-radius: 14px; background: #1b1c1f; overflow: hidden; }
+.yoga-stapel { position: relative; aspect-ratio: 1; }
+.yoga-stapel img { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
+.yoga-stapel img.an { visibility: visible; }
+.yoga-text { padding: 9px 12px 11px; line-height: 1.3; color: #f2f3f5; text-align: center; }
+.yoga-text b { display: block; font-size: 15px; min-height: 2.6em; }
+.yoga-text span { font-size: 14px; font-weight: 600; color: #ff8d84; }
 .bew-box { max-width: min(300px, 62vw); margin: 0 auto 14px; padding-bottom: 12px; border-bottom: 1px solid var(--linie); }
 .fig-reihe { display: flex; align-items: center; justify-content: center; gap: 2%; }
 .fig-reihe .body-paar { flex: 1; min-width: 0; }
@@ -262,7 +266,7 @@ textarea { resize: vertical; }
   .mit-bew .fig-reihe .body-paar { display: none; }
   .mit-bew .fig-reihe .bew { width: 150px; }
 }
-@media (max-width: 600px) { .mit-bew .fig-reihe .bew-yoga { width: 240px; } }
+@media (max-width: 600px) { .mit-bew .fig-reihe .bew-yoga { width: 290px; } .mit-bew .fig-reihe .bew-yoga.hoch { width: 190px; } .mit-bew .fig-reihe .yoga-lauf { width: 230px; } }
 /* lange Namen neben dem Knopf „Bearbeiten“ */
 .kopf-text { min-width: 0; }
 .kopf-text h1 { overflow-wrap: anywhere; }

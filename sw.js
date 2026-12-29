@@ -1,5 +1,5 @@
 /* Offline-Speicher: bei jeder Änderung an der App VERSION erhöhen */
-const VERSION = 'kellertraining-v17';
+const VERSION = 'kellertraining-v18';
 const DATEIEN = ['./', 'index.html', 'css/app.css', 'js/data.js', 'js/body.js', 'js/yoga.js', 'js/bewegung.js', 'js/app.js',
   'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 // Übungsvideos (je .mp4 + Startbild .jpg) und Standbilder
@@ -7,7 +7,9 @@ const VIDEOS = ['kb_row', 'kb_deadlift', 'kb_goblet_clean', 'kb_goblet_squat', '
     'kb_pullover', 'kb_halo_r', 'kb_halo_l', 'kb_swing', 'kb_press_einarmig', 'kb_lunge', 'kb_russian_twist',
     'kh_incline_press', 'kh_fly', 'kh_row', 'kh_shoulder_press', 'kh_lateral', 'kh_curl', 'kh_triceps', 'lh_bench',
     'pullup', 'chinup', 'hanging_knee', 'dips', 'dip_knee', 'rudern', 'ergometer', 'pushup', 'calf_raise'];
-const FILME = ['bilder/dead_hang.jpg', 'bilder/plank.jpg', ...VIDEOS.flatMap((id) => [`bilder/${id}.jpg`, `bilder/${id}.mp4`])];
+const YOGA = ['kopfstand', 'schulterstand', 'pflug', 'fisch', 'vorwaertsbeuge', 'kobra', 'halbe_heuschrecke', 'heuschrecke', 'bogen',
+  'drehsitz', 'kraehe', 'pfau', 'hand_fuss', 'dreieck', 'totenstellung', ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `sonnengebet_${n}`)];
+const FILME = [...YOGA.map((n) => `bilder/yoga_${n}.jpg`), 'bilder/dead_hang.jpg', 'bilder/plank.jpg', ...VIDEOS.flatMap((id) => [`bilder/${id}.jpg`, `bilder/${id}.mp4`])];
 
 self.addEventListener('install', (e) => {
   // Fehlt einmal ein Film (schlechtes Netz), soll die App trotzdem aktualisiert werden – er wird dann beim Ansehen geholt
